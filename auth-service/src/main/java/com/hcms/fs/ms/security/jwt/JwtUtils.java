@@ -1,5 +1,6 @@
 package com.hcms.fs.ms.security.jwt;
 
+import com.hcms.fs.ms.security.services.UserDetailsImpl;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -19,27 +20,27 @@ public class JwtUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
 
-    @Value("{jwt.secret}")
+    @Value("${jwt.secret}")
     private String jwtSecret;
 
 
-    @Value("{jwt.expiration}")
+    @Value("${jwt.expiration}")
     private int jwtExpirations;
 
 
     public String generateJwtToken(Authentication authentication) {
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
         String role = userDetails.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Role not found for the user"));
 
-        System.out.println("Role of user is :" + role);
-
         return Jwts.builder()
                 .setSubject((userDetails.getUsername()))
                 .claim("role", role)
+                // The other services find the person's doctor or patient record by email.
+                .claim("email", userDetails.getEmail())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirations))
                 .signWith(key(), SignatureAlgorithm.HS256)

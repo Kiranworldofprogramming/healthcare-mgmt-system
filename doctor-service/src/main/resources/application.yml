@@ -14,7 +14,7 @@ spring:
 
   data:
     mongodb:
-      uri: "mongodb://localhost:27017/testdb"
+      uri: ${MONGO_URI:mongodb://localhost:27017/healthcare}
 
 logging:
   level:
@@ -32,4 +32,4 @@ management:
         include: health
 
 server:
-  port: 8080
+  port: ${DOCTOR_SERVICE_PORT:8080}

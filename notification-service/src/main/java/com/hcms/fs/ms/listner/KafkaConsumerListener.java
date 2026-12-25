@@ -24,10 +24,9 @@ public class KafkaConsumerListener {
     @KafkaListener(topics = "#{'${spring.kafka.topic.name}'}")
     public void listen(String message) {
         try {
-            logger.info("Listening on topic: {}", "${spring.kafka.listener.topic}");
             Appointment appointment = objectMapper.readValue(message, Appointment.class);
 
-            logger.info("Received Appointment | rawMessage: {}, parsedJson: {}", message, appointment);
+            logger.info("Received appointment {}", appointment.getId());
             emailService.triggerEmailNotification(appointment);
 
             logger.info("Email notification sent for Appointment ID: {}", appointment.getId());

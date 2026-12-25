@@ -5,7 +5,7 @@ import { dateAndTime, money, plural } from "../format";
 import { useAction, useLoad } from "../hooks";
 import type { Medicine, Prescription, Sale } from "../types";
 import { ConfirmDialog, Dialog, ErrorNote, Field, Loaded, useToast } from "../ui";
-import { costOf, isEquivalent, nameOf, packPrice, unitsOf } from "./medicines";
+import { costOf, isEquivalent, nameOf, packPrice, unitsOf } from "./pricing";
 
 const DAYS_IN_QUEUE = 30;
 const loadAll = async () => {

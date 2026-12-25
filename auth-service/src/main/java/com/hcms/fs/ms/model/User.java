@@ -13,7 +13,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.HashSet;
 import java.util.Set;
 
-@Document(collation = "users")
+@Document(collection = "users")
 public class User {
 
     @Id
@@ -23,12 +23,13 @@ public class User {
     @Size(max = 20)
     private String username;
 
+    /** The BCrypt hash, which is 60 characters. */
     @NotBlank
-    @Size(max = 20)
+    @Size(max = 120)
     private String password;
 
     @NotBlank
-    @Size(max = 20)
+    @Size(max = 50)
     @Email
     private String email;
 

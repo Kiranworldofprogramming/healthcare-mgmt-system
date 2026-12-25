@@ -13,7 +13,7 @@ spring:
         auto-registration: true
   data:
     mongodb:
-      uri: ${MONGO_URI}
+      uri: ${MONGO_URI:mongodb://localhost:27017/healthcare}
 
 logging:
   level:

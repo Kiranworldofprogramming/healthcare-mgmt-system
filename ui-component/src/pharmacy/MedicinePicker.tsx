@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { Medicine } from "../types";
 import { Field } from "../ui";
-import { fullLabel } from "./medicines";
+import { fullLabel } from "./pricing";
 
 /** Finds the medicine for the text in a picker. */
 export const pickMedicine = (medicines: Medicine[], text: string) =>

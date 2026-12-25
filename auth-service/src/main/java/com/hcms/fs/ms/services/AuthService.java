@@ -12,7 +12,9 @@ import com.hcms.fs.ms.repository.UserRepository;
 import com.hcms.fs.ms.security.jwt.JwtUtils;
 import com.hcms.fs.ms.security.services.UserDetailsImpl;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.neo4j.Neo4jProperties;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -23,6 +25,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -45,6 +48,9 @@ public class AuthService {
     @Autowired
     private JwtUtils jwtUtils;
 
+    @Autowired
+    private MongoTemplate mongoTemplate;
+
 
     public JwtResponse authenticateUser(LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
@@ -61,16 +67,24 @@ public class AuthService {
         return new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles);
     }
 
-    public MessageResponse registerUser(SignupRequest signUpRequest) {
+    public MessageResponse registerUser(SignupRequest signUpRequest, boolean byAdmin) {
+        String email = signUpRequest.email().toLowerCase(Locale.ROOT);
+
         if (userRepository.existsByUsername(signUpRequest.username())) {
-            return new MessageResponse("Username is already in use");
+            return new MessageResponse("Error: Username is already taken");
         }
 
-        if (userRepository.existsByEmail(signUpRequest.email())) {
-            return new MessageResponse("Email is already in use");
+        if (userRepository.existsByEmail(email)) {
+            return new MessageResponse("Error: Email is already in use");
         }
 
-        User user = new User(signUpRequest.username(), signUpRequest.email(), passwordEncoder.encode(signUpRequest.password()));
+        // A login opens the patient record with the same email, so strangers must not claim an existing one.
+        if (!byAdmin && mongoTemplate.exists(Query.query(Criteria.where("email").is(email)), "patients")) {
+            return new MessageResponse(
+                    "Error: A patient with this email already exists. Ask the front desk for your login.");
+        }
+
+        User user = new User(signUpRequest.username(), email, passwordEncoder.encode(signUpRequest.password()));
 
         Set<String> strRoles = signUpRequest.roles();
         Set<Role> roles = new HashSet<>();

@@ -1,16 +1,14 @@
-version: "3.8"
-
 services:
     mongodb:
-        image: mongo:latest
+        image: mongo:9.0 # The version that created ./mongo-data
         container_name: mongodb
         networks:
             - app-network
         ports:
-            - "27017:27017"
+            - "127.0.0.1:27017:27017"
         environment:
             - MONGO_INITDB_ROOT_USERNAME=root
-            - MONGO_INITDB_ROOT_PASSWORD=rootpassword
+            - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:?Copy .env.example to .env first}
         volumes:
             - ./mongo-data:/data/db
 
@@ -24,7 +22,7 @@ services:
             - "8080:8080" # Only gateway-service is exposed externally
         environment:
             - GATEWAY_SERVICE_PORT=8080
-            - JWT_SECRET=aHR0cHM6Ly93d3cueW91YmlsdW1hbWVyaWNhLmNvbS9sb2dpbi8= # Base64-encoded secret
+            - JWT_SECRET=${JWT_SECRET:?Copy .env.example to .env first}
         restart: always
 
     auth-service:
@@ -37,8 +35,8 @@ services:
             - mongodb
             - gateway-service
         environment:
-            - MONGO_URI=mongodb://root:rootpassword@mongodb:27017/healthcare?authSource=admin
-            - JWT_SECRET=aHR0cHM6Ly93d3cueW91YmlsdW1hbWVyaWNhLmNvbS9sb2dpbi8= # Base64-encoded secret
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?Copy .env.example to .env first}@mongodb:27017/healthcare?authSource=admin
+            - JWT_SECRET=${JWT_SECRET:?Copy .env.example to .env first}
         restart: always
 
     doctor-service:
@@ -51,7 +49,7 @@ services:
             - mongodb
             - gateway-service
         environment:
-            - MONGO_URI=mongodb://root:rootpassword@mongodb:27017/healthcare?authSource=admin
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?Copy .env.example to .env first}@mongodb:27017/healthcare?authSource=admin
         restart: always
 
     patient-service:
@@ -64,7 +62,7 @@ services:
             - mongodb
             - gateway-service
         environment:
-            - MONGO_URI=mongodb://root:rootpassword@mongodb:27017/healthcare?authSource=admin
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?Copy .env.example to .env first}@mongodb:27017/healthcare?authSource=admin
         restart: always
 
     appointment-service:
@@ -85,7 +83,7 @@ services:
             kafka:
                 condition: service_healthy
         environment:
-            - MONGO_URI=mongodb://root:rootpassword@mongodb:27017/healthcare?authSource=admin
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD:?Copy .env.example to .env first}@mongodb:27017/healthcare?authSource=admin
             - KAFKA_BOOTSTRAP_SERVER=kafka:9092
             - KAFKA_TOPIC=appointments
         restart: always
@@ -113,17 +111,17 @@ services:
             - KAFKA_BOOTSTRAP_SERVER=kafka:9092
             - KAFKA_GROUP_ID=appointment-notifications-group
             - KAFKA_TOPIC=appointments
-            - MAIL_SERVER_HOST=smtp.gmail.com
-            - MAIL_SERVER_PORT=587
-            - MAIL_SERVER_USERNAME=kumsunil867@gmail.com
-            - MAIL_SERVER_PASSWORD=xjgo wjoc tcmx ltme
+            - MAIL_SERVER_HOST=${MAIL_SERVER_HOST:-smtp.gmail.com}
+            - MAIL_SERVER_PORT=${MAIL_SERVER_PORT:-587}
+            - MAIL_SERVER_USERNAME=${MAIL_SERVER_USERNAME:-}
+            - MAIL_SERVER_PASSWORD=${MAIL_SERVER_PASSWORD:-}
         restart: always
 
     kafka:
         image: apache/kafka:3.9.0
         container_name: kafka
         ports:
-            - "9092:9092"
+            - "127.0.0.1:9092:9092"
         environment:
             # KRaft mode settings (no Zookeeper required)
             - KAFKA_NODE_ID=1
@@ -152,9 +150,100 @@ services:
             retries: 5
             start_period: 30s
 
+    payment-service:
+        build:
+            context: ./payment-service
+        container_name: payment-service
+        networks:
+            - app-network
+        depends_on:
+            - mongodb
+            - appointment-service
+        environment:
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD}@mongodb:27017/healthcare?authSource=admin
+            - JWT_SECRET=${JWT_SECRET}
+            - PAYMENT_MODE=${PAYMENT_MODE:-demo} # demo moves no money. razorpay needs the two keys.
+            - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-}
+            - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-}
+        restart: always
+
+    pharmacy-service:
+        build:
+            context: ./pharmacy-service
+        container_name: pharmacy-service
+        networks:
+            - app-network
+        depends_on:
+            - mongodb
+            - payment-service
+        environment:
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD}@mongodb:27017/healthcare?authSource=admin
+            - JWT_SECRET=${JWT_SECRET}
+        restart: always
+
+    ai-service:
+        build:
+            context: ./ai-service
+        container_name: ai-service
+        networks:
+            - app-network
+        environment:
+            - JWT_SECRET=${JWT_SECRET}
+            - AI_MODEL=${AI_MODEL:-}
+            - AI_API_KEY=${AI_API_KEY:-}
+            - AI_BASE_URL=${AI_BASE_URL:-}
+        restart: always
+
+    # The hospital guide. It downloads AI models of several GB, so it only starts with:
+    # docker compose --profile guide up -d --build
+    rag-service:
+        profiles: ["guide"]
+        build:
+            context: ./rag-service
+        container_name: rag-service
+        networks:
+            - app-network
+        depends_on:
+            rag-db:
+                condition: service_healthy
+            ollama:
+                condition: service_started
+        environment:
+            - JWT_SECRET=${JWT_SECRET}
+            - RAG_DB_PASSWORD=${RAG_DB_PASSWORD:-}
+        restart: always
+
+    rag-db:
+        profiles: ["guide"]
+        image: pgvector/pgvector:pg17
+        container_name: rag-db
+        networks:
+            - app-network
+        environment:
+            - POSTGRES_DB=rag
+            - POSTGRES_USER=rag
+            - POSTGRES_PASSWORD=${RAG_DB_PASSWORD:-}
+        volumes:
+            - rag-db:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+            interval: 5s
+            retries: 12
+        restart: always
+
+    ollama:
+        profiles: ["guide"]
+        image: ollama/ollama
+        container_name: ollama
+        networks:
+            - app-network
+        volumes:
+            - ollama:/root/.ollama
+        restart: always
+
     ui-service:
         build:
-            context: ./healthcare-ui # Path to your ReactJS project
+            context: ./ui-component
         container_name: ui-service
         networks:
             - app-network
@@ -179,12 +268,12 @@ services:
             - notification-service
             - patient-service
         ports:
-            - "9093:8080"
+            - "127.0.0.1:9093:8080" # Has no login, so only this computer can open it
         restart: always
 
 networks:
     app-network:
 
 volumes:
-    mongo-data:
-        driver: local
+    rag-db:
+    ollama:

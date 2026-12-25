@@ -7,6 +7,7 @@ import com.hcms.fs.ms.repository.RoleRepository;
 import com.hcms.fs.ms.services.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.bson.Document;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Component
+@ConditionalOnProperty(name = "app.seed-data", havingValue = "true", matchIfMissing = true)
 public class DataInitializer {
 
     @Autowired
@@ -65,9 +67,9 @@ public class DataInitializer {
                         "patient123"
                 );
 
-                authService.registerUser(adminUser);
-                authService.registerUser(doctorUser);
-                authService.registerUser(patientUser);
+                authService.registerUser(adminUser, true);
+                authService.registerUser(doctorUser, true);
+                authService.registerUser(patientUser, true);
             } else {
                 System.out.println("Users already exist. Skipping user creation.");
             }

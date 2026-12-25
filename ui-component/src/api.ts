@@ -93,15 +93,12 @@ async function send(method: string, path: string, body?: unknown): Promise<unkno
     if (path === "/auth/signin") throw new ApiError(401, "Incorrect username or password");
     onSignedOut();
   }
-  // The gateway's fallback only accepts GET, so when a service is down a change fails with 405.
-  if (response.status === 405) throw new ApiError(0, UNREACHABLE);
   throw new ApiError(response.status, errorText(data, response.status));
 }
 
 /** For endpoints that answer in JSON. */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const data = await send(method, path, body);
-  // When a service is down, the gateway answers a GET with a sentence and status 200.
   if (data === null || typeof data !== "object") {
     throw new ApiError(0, typeof data === "string" && data.length < 200 && data ? data : UNREACHABLE);
   }
@@ -202,11 +199,15 @@ export const api = {
   /** Creates a login, then the patient record that goes with it. */
   async registerPatient(input: PatientInput, username: string, password: string) {
     const details = lowerEmail(input);
-    if (await findByEmail<Patient>("patient", details.email)) {
-      throw new Error("A patient with this email already exists. Ask the front desk for your login.");
-    }
+    // auth-service refuses an email that already has a patient record.
     await signUp(username, details.email, password, "patient");
-    await unwrap<Patient>("POST", "/v1/patient/", details);
+    // Adding the record needs a login. The page signs in properly afterwards.
+    setToken((await api.signIn(username, password)).token);
+    try {
+      await unwrap<Patient>("POST", "/v1/patient/", details);
+    } finally {
+      setToken(null);
+    }
   },
 
   doctors: () => unwrap<Doctor[]>("GET", "/v1/doctor/all"),
@@ -253,7 +254,7 @@ export const api = {
    * checking, so this first makes sure that no one else has changed it.
    */
   async updateAppointment(shown: Appointment, status: AppointmentStatus, doctorComments?: string) {
-    const latest = (await api.doctorAppointments(shown.doctor.id)).find((a) => a.id === shown.id);
+    const latest = (await api.patientAppointments(shown.patient.id)).find((a) => a.id === shown.id);
     if (!latest || latest.status !== shown.status) {
       throw new Error("Someone else just changed this appointment. Reload the page to see it.");
     }

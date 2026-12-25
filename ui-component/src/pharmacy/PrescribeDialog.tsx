@@ -5,7 +5,7 @@ import { fullName, money } from "../format";
 import { useAction, useLoad } from "../hooks";
 import type { Appointment, Medicine } from "../types";
 import { Dialog, ErrorNote, Field, Loaded, TextArea } from "../ui";
-import { cheaperOption, costOf, fullLabel, nameOf, packPrice, unitsOf } from "./medicines";
+import { cheaperOption, costOf, fullLabel, nameOf, packPrice, unitsOf } from "./pricing";
 import MedicinePicker, { pickMedicine } from "./MedicinePicker";
 
 const MOST_LINES = 15;

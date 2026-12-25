@@ -14,20 +14,20 @@ spring:
 
   kafka:
     consumer:
-      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVER}
-      group-id: mygroupid
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVER:localhost:9092}
+      group-id: ${KAFKA_GROUP_ID:appointment-notifications-group}
       auto-offset-reset: latest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
     topic:
-      name: ${KAFKA_TOPIC}
+      name: ${KAFKA_TOPIC:appointments}
 
   mail:
-    host: ${MAIL_SERVER_HOST}
-    port: ${MAIL_SERVER_PORT}
-    username: ${MAIL_SERVER_USERNAME}
-    password: ${MAIL_SERVER_PASSWORD}
+    host: ${MAIL_SERVER_HOST:smtp.gmail.com}
+    port: ${MAIL_SERVER_PORT:587}
+    username: ${MAIL_SERVER_USERNAME:}
+    password: ${MAIL_SERVER_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -47,4 +47,4 @@ management:
       enabled: false
 
 server:
-  port: 8080
+  port: ${NOTIFICATION_SERVICE_PORT:8080}

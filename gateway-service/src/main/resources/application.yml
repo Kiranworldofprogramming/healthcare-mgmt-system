@@ -11,6 +11,7 @@ spring:
               - GET
               - POST
               - PUT
+              - PATCH
               - DELETE
               - OPTIONS
             allowedHeaders: "*"
@@ -32,20 +33,25 @@ spring:
   main:
     web-application-type: reactive
 
-  logging:
-    level:
-      org.springframework.cloud.gateway: DEBUG
-
 management:
   endpoints:
     web:
       exposure:
-        include: "*"
-      enable:
-        include: health
+        # This is the only service that is reachable from outside, so it shows no more than this.
+        include: health,info
 
 server:
-  port: ${GATEWAY_SERVICE_PORT}
+  port: ${GATEWAY_SERVICE_PORT:8080}
+
+services:
+  auth: ${AUTH_SERVICE_URL:http://auth-service:8080}
+  doctor: ${DOCTOR_SERVICE_URL:http://doctor-service:8080}
+  patient: ${PATIENT_SERVICE_URL:http://patient-service:8080}
+  appointment: ${APPOINTMENT_SERVICE_URL:http://appointment-service:8080}
+  payment: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
+  pharmacy: ${PHARMACY_SERVICE_URL:http://pharmacy-service:8080}
+  ai: ${AI_SERVICE_URL:http://ai-service:8080}
+  rag: ${RAG_SERVICE_URL:http://rag-service:8080}
 
 jwt:
   secret: ${JWT_SECRET}

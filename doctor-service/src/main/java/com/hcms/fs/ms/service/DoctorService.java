@@ -37,7 +37,7 @@ public class DoctorService {
         UUID uuid = UUID.randomUUID();
         Doctor doctorObj = new Doctor(uuid,
                 doctor.getFirstName(), doctor.getLastName(),
-                doctor.getEmail(), doctor.getPhone(), doctor.getSpecialty(),
+                doctor.getEmail(), doctor.getPhone(), doctor.getSpeciality(),
                 doctor.getYearsOfExperience(), DoctorStatus.fromValue(doctor.getStatus()));
         logger.info("Doctor added with id: {}", doctorObj.getId());
         return doctorRepository.save(doctorObj);
@@ -90,7 +90,7 @@ public class DoctorService {
         doctorToUpdate.setLastName(doctor.getLastName());
         doctorToUpdate.setEmail(doctor.getEmail());
         doctorToUpdate.setPhone(doctor.getPhone());
-        doctorToUpdate.setSpeciality(doctor.getSpecialty());
+        doctorToUpdate.setSpeciality(doctor.getSpeciality());
         doctorToUpdate.setYearsOfExperience(doctor.getYearsOfExperience());
         doctorToUpdate.setStatus(DoctorStatus.fromValue(doctor.getStatus()));
         logger.debug("Doctor updated successfully with id: {}", id);

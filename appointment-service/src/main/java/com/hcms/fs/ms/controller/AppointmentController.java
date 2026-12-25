@@ -49,6 +49,17 @@ public class AppointmentController {
         }
     }
 
+    @GetMapping("/patient/{patientId}")
+    public ResponseEntity<?> getAppointmentsByPatientId(@PathVariable String patientId) {
+        logger.info("Fetching appointments for patient ID: {}", patientId);
+        try {
+            return ResponseEntity.ok(appointmentService.getByPatientId(patientId));
+        } catch (Exception e) {
+            logger.error("Error fetching appointments for patient ID {}: {}", patientId, e.getMessage(), e);
+            return ResponseEntity.internalServerError().body("Unable to fetch appointments.");
+        }
+    }
+
     @GetMapping("/all")
     public ResponseEntity<?> getAllAppointments() {
         logger.info("Fetching all appointments.");

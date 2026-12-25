@@ -47,12 +47,16 @@ public class EmailService {
         }
     }
 
+    private static String orNotAvailable(String text) {
+        return text == null || text.isBlank() ? "N/A" : text;
+    }
+
     public void triggerEmailNotification(Appointment appointment) {
         String to, subject, text;
         String doctor = appointment.getDoctor().getFirstName() + " " + appointment.getDoctor().getLastName();
         String patient = appointment.getPatient().getFirstName() + " " + appointment.getPatient().getLastName();
-        String appointmentNotes = appointment.getNotes().isEmpty() ? "N/A" : appointment.getNotes();
-        String doctorComments = appointment.getDoctorComments().isEmpty() ? "N/A" : appointment.getDoctorComments();
+        String appointmentNotes = orNotAvailable(appointment.getNotes());
+        String doctorComments = orNotAvailable(appointment.getDoctorComments());
 
         switch (appointment.getStatus()) {
             case PENDING:

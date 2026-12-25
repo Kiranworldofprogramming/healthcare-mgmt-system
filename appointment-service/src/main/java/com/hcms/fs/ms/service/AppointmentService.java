@@ -20,6 +20,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
@@ -159,7 +160,14 @@ public class AppointmentService {
     }
 
     private void sendEventToKafka(String appointmentJson) {
-        CompletableFuture<SendResult<String, String>> completableFuture = kafkaTemplate.send(topicName, appointmentJson);
+        CompletableFuture<SendResult<String, String>> completableFuture;
+        try {
+            completableFuture = kafkaTemplate.send(topicName, appointmentJson);
+        } catch (KafkaException e) {
+            // The appointment is already saved, so only its email is lost.
+            logger.error("Failed to send message to topic: {}", topicName, e);
+            return;
+        }
 
         completableFuture.whenComplete((r, e) -> {
             if (e == null) {
@@ -228,7 +236,7 @@ public class AppointmentService {
             return getDoctorResponse.getData();
         }
 
-        throw new ResourceNotFoundException("Doctor not found with ID: " + patientId);
+        throw new ResourceNotFoundException("Patient not found with ID: " + patientId);
     }
 
     private boolean isDevelopmentEnvironment() {

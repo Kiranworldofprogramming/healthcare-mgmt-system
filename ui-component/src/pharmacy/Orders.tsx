@@ -7,7 +7,7 @@ import { dateAndTime, fullName, money } from "../format";
 import { useAction, useLoad } from "../hooks";
 import type { Bill, Sale } from "../types";
 import { ConfirmDialog, Dialog, ErrorNote, Field, Loaded, useToast } from "../ui";
-import { costOf, expiryLabel, packPrice, unitsOf } from "./medicines";
+import { costOf, expiryLabel, packPrice, unitsOf } from "./pricing";
 import MedicinePicker, { pickMedicine } from "./MedicinePicker";
 
 const loadOrders = async () => {

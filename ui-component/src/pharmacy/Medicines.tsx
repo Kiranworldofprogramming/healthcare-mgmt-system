@@ -14,7 +14,7 @@ import {
   nameOf,
   packPrice,
   unitsOf,
-} from "./medicines";
+} from "./pricing";
 
 const EXPIRY_WARNING_MONTHS = 3;
 

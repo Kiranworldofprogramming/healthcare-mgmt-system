@@ -1,100 +1,53 @@
 package com.hcms.fs.ms.config;
 
 import com.hcms.fs.ms.filter.AuthenticationFilter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 
-@Configuration // Marks this class as a configuration class for Spring
+/** Sends each path to its service. Every route except sign-in and sign-up needs a login token. */
+@Configuration
 public class GatewayConfig {
 
-    // Injects the custom authentication filter for validating requests
-    private final AuthenticationFilter filter;
+    @Bean
+    public RouteLocator routes(
+            RouteLocatorBuilder builder,
+            AuthenticationFilter authentication,
+            @Value("${services.auth}") String auth,
+            @Value("${services.doctor}") String doctor,
+            @Value("${services.patient}") String patient,
+            @Value("${services.appointment}") String appointment,
+            @Value("${services.payment}") String payment,
+            @Value("${services.pharmacy}") String pharmacy,
+            @Value("${services.ai}") String ai,
+            @Value("${services.rag}") String rag) {
+        // auth-service checks its own requests, because people call it before they have a token.
+        GatewayFilter open = (exchange, chain) -> chain.filter(exchange);
 
-    // Explicit constructor for dependency injection
-    public GatewayConfig(AuthenticationFilter filter) {
-        this.filter = filter;
+        var routes = builder.routes();
+        add(routes, "auth", "/api/auth/**", auth, open);
+        add(routes, "doctor", "/api/v1/doctor/**", doctor, authentication);
+        add(routes, "patient", "/api/v1/patient/**", patient, authentication);
+        add(routes, "appointment", "/api/v1/appointments/**", appointment, authentication);
+        add(routes, "payment", "/api/v1/payments/**", payment, authentication);
+        add(routes, "pharmacy", "/api/v1/pharmacy/**", pharmacy, authentication);
+        add(routes, "ai", "/api/v1/ai/**", ai, authentication);
+        add(routes, "rag", "/api/v1/rag/**", rag, authentication);
+        return routes.build();
     }
 
-    /**
-     * Configures routes for the API Gateway.
-     * Defines how incoming requests should be routed to specific microservices.
-     *
-     * @param builder RouteLocatorBuilder to define routes and attach filters.
-     * @return a RouteLocator with defined routes.
-     */
-    @Bean
-    public RouteLocator routes(RouteLocatorBuilder builder) {
-        System.out.println("inside routes");
-
-        return builder.routes()
-                // Route configuration for doctor-service
-                .route("doctor-service", r -> r.path("/api/v1/doctor/**")
-                        .filters(f -> f
-                                .circuitBreaker(c -> c.setName("doctorCircuitBreaker").setFallbackUri("forward:/fallback/doctor"))
-                                .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
-                        )
-                        .uri("http://doctor-service:8080")) // Correct base URI for doctor-service
-
-                // Route configuration for patient-service
-                .route("patient-service", r -> r.path("/api/v1/patient/**")
-                        .filters(f -> f
-                                .circuitBreaker(c -> c.setName("patientCircuitBreaker").setFallbackUri("forward:/fallback/patient"))
-                                .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
-                        )
-                        .uri("http://patient-service:8080")) // Correct base URI for patient-service
-
-                // Route configuration for appointment-service
-                .route("appointment-service", r -> r.path("/api/v1/appointments/**")
-                        .filters(f -> f
-                                .circuitBreaker(c -> c.setName("appointmentServiceCircuitBreaker").setFallbackUri("forward:/fallback/appointment"))
-                                .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
-                        )
-                        .uri("http://appointment-service:8080")) // Correct base URI for appointment-service
-
-                // Route configuration for auth-service
-                .route("auth-service", r -> r.path("/api/auth/**")
-                        .filters(f -> f
-                                .circuitBreaker(c -> c.setName("authCircuitBreaker").setFallbackUri("forward:/fallback/auth"))
-                                .filter(new RemoveDuplicateHeadersFilter()) // Optional: Remove duplicate headers
-                                .filter((exchange, chain) -> {
-                                    // Handle preflight OPTIONS requests
-                                    if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                                        exchange.getResponse().setStatusCode(HttpStatus.OK);
-                                        return exchange.getResponse().setComplete();
-                                    }
-                                    return chain.filter(exchange);
-                                })
-                        )
-                        .uri("http://auth-service:8080")) // Correct base URI for auth-service
-
-                .build();
+    private static void add(
+            RouteLocatorBuilder.Builder routes, String name, String path, String uri, GatewayFilter access) {
+        routes.route(name + "-service", r -> r.path(path)
+                .filters(f -> f
+                        .filter(access)
+                        // The services add these headers too, and browsers refuse duplicates.
+                        .dedupeResponseHeader(
+                                "Access-Control-Allow-Origin Access-Control-Allow-Credentials", "RETAIN_FIRST")
+                        .circuitBreaker(c -> c.setName(name).setFallbackUri("forward:/fallback/" + name)))
+                .uri(uri));
     }
 }

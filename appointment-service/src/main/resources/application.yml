@@ -1,14 +1,42 @@
-app.environment=dev
-spring.application.name=appointment-service
+app:
+  # With "dev", bookings use a made-up doctor and patient instead of asking the other services.
+  environment: ${APP_ENVIRONMENT:prod}
 
-spring.data.mongodb.uri=mongodb://localhost:27017/testdb
+spring:
+  application:
+    name: appointment-service
 
-server.port=4042
+  boot:
+    admin:
+      client:
+        instance:
+          name: Appointment Service
+          service-url: http://appointment-service:8080
+        url: http://admin-service:8080
 
-spring.kafka.producer.bootstrap-servers=localhost:9092
-spring.kafka.producer.key-serializer=org.apache.kafka.common.serialization.StringSerializer
-spring.kafka.producer.value-serializer=org.apache.kafka.common.serialization.StringSerializer
-spring.kafka.topic.name=appointments
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/healthcare}
 
-doctor.service.url=http://localhost:4040/api/v1/doctor
-patient.service.url=http://localhost:4041/api/v1/patient
+  kafka:
+    producer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVER:localhost:9092}
+    topic:
+      name: ${KAFKA_TOPIC:appointments}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+server:
+  port: ${APPOINTMENT_SERVICE_PORT:8080}
+
+doctor:
+  service:
+    url: ${DOCTOR_SERVICE_URL:http://doctor-service:8080/api/v1/doctor}
+
+patient:
+  service:
+    url: ${PATIENT_SERVICE_URL:http://patient-service:8080/api/v1/patient}

@@ -1,5 +1,6 @@
 package com.hcms.fs.ms.payload.request;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.hcms.fs.ms.model.DoctorStatus;
 import com.hcms.fs.ms.utils.ValidEnum;
 import jakarta.validation.constraints.*;
@@ -30,8 +31,9 @@ public class Doctor implements Serializable {
     private String phone;
 
     @NotBlank
-    @Size(max = 200, message = "must be 500 chars or less")
-    private String specialty;
+    @Size(max = 200, message = "must be 200 characters or less")
+    @JsonAlias("specialty")
+    private String speciality;
 
     @NotNull(message = "must be provided")
     @Min(value = 0L, message = "must be positive")
