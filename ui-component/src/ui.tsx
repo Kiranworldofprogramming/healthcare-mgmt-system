@@ -20,6 +20,22 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   ) : null;
 }
 
+/** A person's initials. The name is always written beside it. */
+export function Avatar({
+  person,
+  status,
+}: {
+  person: { firstName: string; lastName: string };
+  status?: string;
+}) {
+  return (
+    <span className="avatar" data-doctor={status} aria-hidden>
+      {person.firstName.charAt(0)}
+      {person.lastName.charAt(0)}
+    </span>
+  );
+}
+
 /** Shows loading and error states until the data is there. */
 export function Loaded<T>({
   data,

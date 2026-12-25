@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
 import { Link } from "react-router";
 import { api } from "../api";
 import { useUser } from "../auth";
 import { formValues } from "../forms";
 import { dateAndTime, fullName, money } from "../format";
 import { useAction, useLoad } from "../hooks";
+import { matches } from "../pages/People";
+import { Details, PopCard } from "../PopCard";
 import type { Bill, Sale } from "../types";
 import { ConfirmDialog, Dialog, ErrorNote, Field, Loaded, useToast } from "../ui";
 import { costOf, expiryLabel, packPrice, unitsOf } from "./pricing";
@@ -196,6 +199,7 @@ export default function Orders() {
   const state = useLoad(loadOrders);
   const billing = useAction();
   const [open, setOpen] = useState<Open>(null);
+  const [search, setSearch] = useState("");
   const close = () => setOpen(null);
   const done = (message: string) => {
     close();
@@ -207,6 +211,14 @@ export default function Orders() {
     <>
       {isAdmin && (
         <div className="pharmacy-tools">
+          <input
+            className="search"
+            type="search"
+            placeholder="Search by patient, medicine or order"
+            aria-label="Search by patient, medicine or order"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
           <button className="button primary" onClick={() => setOpen({ kind: "new" })}>
             Sell without a prescription
           </button>
@@ -222,79 +234,117 @@ export default function Orders() {
           const shown = [
             ...sales.filter((s) => s.status === "RESERVED"),
             ...sales.filter((s) => s.status !== "RESERVED"),
-          ];
-          if (shown.length === 0) return <p className="empty">No medicine orders yet.</p>;
+          ].filter((s) =>
+            matches(
+              search,
+              s.patientName,
+              s.id.slice(0, 8),
+              s.doctorName ? `Dr. ${s.doctorName}` : "",
+              ...s.lines.map((line) => line.medicine),
+            ),
+          );
+          if (shown.length === 0) {
+            return (
+              <p className="empty">
+                {sales.length > 0 ? "No order matches." : "No medicine orders yet."}
+              </p>
+            );
+          }
           return (
             <ul className="slips">
               {shown.map((s) => {
                 const bill = billOf.get(s.id);
                 const stage = stageOf(s, bill);
                 return (
-                  <li key={s.id}>
-                    <div className="slip-head">
-                      <div>
-                        <h2>{isAdmin ? s.patientName : `Order ${s.id.slice(0, 8).toUpperCase()}`}</h2>
-                        <p>
-                          {s.doctorName ? `Dr. ${s.doctorName}` : "Without a prescription"},{" "}
-                          {dateAndTime(s.createdAt)}
-                        </p>
-                      </div>
-                      <span className="status" data-order={stage === "unbilled" ? "unpaid" : stage}>
-                        {stageLabels[stage]}
-                      </span>
-                    </div>
-                    <ul className="slip-items">
-                      {s.lines.map((line, i) => (
-                        <li key={i}>
-                          <p>
-                            {line.quantity} x {line.medicine}
-                          </p>
-                          <span className="slip-value">{money(line.amount)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="slip-foot">
-                      <p className="bill-amount">{money(s.total)}</p>
-                      {stage === "unbilled" && isAdmin && (
-                        <button
-                          className="button primary"
-                          disabled={billing.busy}
-                          onClick={() =>
-                            billing.run(async () => {
-                              await api.billSale(s.id);
-                              done("Bill created");
-                            })
-                          }
-                        >
-                          Create bill
-                        </button>
-                      )}
-                      {stage === "unpaid" && (
-                        <Link className="button primary" to="/payments">
-                          {isAdmin ? "Take payment" : "Pay"}
-                        </Link>
-                      )}
-                      {stage === "ready" && isAdmin && (
-                        <button
-                          className="button primary"
-                          onClick={() => setOpen({ kind: "handOver", sale: s, bill })}
-                        >
-                          Hand over
-                        </button>
-                      )}
-                      {stage !== "cancelled" && (
-                        <button className="button" onClick={() => setOpen({ kind: "items", sale: s, bill })}>
-                          Bill
-                        </button>
-                      )}
-                      {isAdmin && (stage === "unbilled" || stage === "unpaid") && (
-                        <button className="button" onClick={() => setOpen({ kind: "cancel", sale: s })}>
-                          Cancel order
-                        </button>
-                      )}
-                    </div>
-                    {stage === "ready" && !isAdmin && <p>Collect these at the hospital pharmacy.</p>}
-                  </li>
+                  <PopCard
+                    key={s.id}
+                    className="card"
+                    name={isAdmin ? s.patientName : `Order ${s.id.slice(0, 8).toUpperCase()}`}
+                    more={
+                      <Details
+                        rows={[
+                          ["Order", s.id.slice(0, 8).toUpperCase()],
+                          ["Ordered on", dateAndTime(s.createdAt)],
+                          ["Paid on", bill?.paidAt && dateAndTime(bill.paidAt)],
+                          ["Receipt number", bill?.receiptNumber],
+                          ["Collected on", s.handedOverAt && dateAndTime(s.handedOverAt)],
+                        ]}
+                      />
+                    }
+                  >
+                    {(title) => (
+                      <>
+                        <div className="card-head">
+                          <span className="avatar">
+                            <ShoppingBag aria-hidden />
+                          </span>
+                          <div>
+                            <h2>{title}</h2>
+                            <p>
+                              {s.doctorName ? `Dr. ${s.doctorName}` : "Without a prescription"},{" "}
+                              {dateAndTime(s.createdAt)}
+                            </p>
+                          </div>
+                          <span className="status" data-order={stage === "unbilled" ? "unpaid" : stage}>
+                            {stageLabels[stage]}
+                          </span>
+                        </div>
+                        <ul className="slip-items">
+                          {s.lines.map((line, i) => (
+                            <li key={i}>
+                              <p>
+                                {line.quantity} x {line.medicine}
+                              </p>
+                              <span className="slip-value">{money(line.amount)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {stage === "ready" && !isAdmin && (
+                          <p className="cheaper">Collect these at the hospital pharmacy.</p>
+                        )}
+                        <div className="slip-foot">
+                          <p className="bill-amount">{money(s.total)}</p>
+                          {stage === "unbilled" && isAdmin && (
+                            <button
+                              className="button primary"
+                              disabled={billing.busy}
+                              onClick={() =>
+                                billing.run(async () => {
+                                  await api.billSale(s.id);
+                                  done("Bill created");
+                                })
+                              }
+                            >
+                              Create bill
+                            </button>
+                          )}
+                          {stage === "unpaid" && (
+                            <Link className="button primary" to="/payments">
+                              {isAdmin ? "Take payment" : "Pay"}
+                            </Link>
+                          )}
+                          {stage === "ready" && isAdmin && (
+                            <button
+                              className="button primary"
+                              onClick={() => setOpen({ kind: "handOver", sale: s, bill })}
+                            >
+                              Hand over
+                            </button>
+                          )}
+                          {stage !== "cancelled" && (
+                            <button className="button" onClick={() => setOpen({ kind: "items", sale: s, bill })}>
+                              Bill
+                            </button>
+                          )}
+                          {isAdmin && (stage === "unbilled" || stage === "unpaid") && (
+                            <button className="text-button" onClick={() => setOpen({ kind: "cancel", sale: s })}>
+                              Cancel order
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </PopCard>
                 );
               })}
             </ul>

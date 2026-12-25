@@ -53,7 +53,8 @@ src/api.ts               Every call to the backend
 src/auth.tsx             Login and who is signed in
 src/App.tsx              Pages for each role
 src/AppointmentBook.tsx  Appointment list and its actions
-src/pages/               One file per page (Doctors and Patients share People.tsx)
+src/PopCard.tsx          Cards that pop out when clicked
+src/pages/               One file per page (People.tsx is Patients, and shares parts with Doctors)
 src/razorpay.ts          Opens Razorpay for card and UPI
 src/forms.tsx, ui.tsx    Shared forms and dialogs
 src/styles.css           All styling, with the colours at the top

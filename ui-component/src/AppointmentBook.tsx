@@ -8,9 +8,12 @@ import {
   fullName,
   isPast,
   monthYear,
+  plural,
+  relativeDay,
   weekday,
 } from "./format";
 import { useAction } from "./hooks";
+import { Details, PopCard } from "./PopCard";
 import PrescribeDialog from "./pharmacy/PrescribeDialog";
 import type { Appointment, AppointmentStatus, User } from "./types";
 import { ConfirmDialog, Dialog, ErrorNote, TextArea, useToast } from "./ui";
@@ -115,7 +118,7 @@ function Entry({
     }
     if (!isPatient && status === "PENDING") {
       actions.push(
-        <button key="decline" className="button" onClick={() => setOpen("cancel")}>
+        <button key="decline" className="text-button" onClick={() => setOpen("cancel")}>
           Decline
         </button>,
       );
@@ -125,7 +128,7 @@ function Entry({
       (user.role === "ROLE_ADMIN" && status === "CONFIRMED")
     ) {
       actions.push(
-        <button key="cancel" className="button" onClick={() => setOpen("cancel")}>
+        <button key="cancel" className="text-button" onClick={() => setOpen("cancel")}>
           Cancel
         </button>,
       );
@@ -134,57 +137,81 @@ function Entry({
   const declining = !isPatient && status === "PENDING";
 
   return (
-    <li className="entry" data-status={status}>
-      <time className="entry-time" dateTime={appointment.appointmentTime}>
-        {clock(appointment.appointmentTime)}
-      </time>
-      <div className="entry-body">
-        <h3>{isPatient ? `Dr. ${fullName(doctor)}` : fullName(patient)}</h3>
-        <p className="entry-who">
-          {user.role === "ROLE_ADMIN" && `With Dr. ${fullName(doctor)}, ${doctor.speciality}`}
-          {user.role === "ROLE_DOCTOR" && `Age ${patient.age}, ${patient.phone}`}
-          {isPatient && doctor.speciality}
-        </p>
-        <p>{appointment.notes}</p>
-        {appointment.doctorComments && (
-          <p className="entry-comments">
-            <strong>Doctor's notes:</strong> {appointment.doctorComments}
-          </p>
-        )}
-        <ErrorNote>{error}</ErrorNote>
-      </div>
-      <div className="entry-side">
-        <span className="status">{statusLabels[status]}</span>
-        {actions.length > 0 && <div className="entry-actions">{actions}</div>}
-      </div>
-
-      {open === "complete" && (
-        <VisitNotesDialog
-          appointment={appointment}
-          onSaved={() => done("Visit completed")}
-          onClose={() => setOpen(null)}
+    <PopCard
+      className="entry"
+      status={status}
+      name={isPatient ? `Dr. ${fullName(doctor)}` : fullName(patient)}
+      more={
+        <Details
+          rows={[
+            ["When", dateAndTime(appointment.appointmentTime)],
+            ["Speciality", isPatient && doctor.speciality],
+            ["Experience", isPatient && plural(doctor.yearsOfExperience, "year")],
+            ["Patient's age", !isPatient && String(patient.age)],
+            ["Phone", !isPatient && <a href={`tel:${patient.phone}`}>{patient.phone}</a>],
+            ["Email", !isPatient && <a href={`mailto:${patient.email}`}>{patient.email}</a>],
+            ["Doctor", user.role === "ROLE_ADMIN" && `Dr. ${fullName(doctor)}, ${doctor.speciality}`],
+          ]}
         />
+      }
+      after={
+        <>
+          {open === "complete" && (
+            <VisitNotesDialog
+              appointment={appointment}
+              onSaved={() => done("Visit completed")}
+              onClose={() => setOpen(null)}
+            />
+          )}
+          {open === "prescribe" && (
+            <PrescribeDialog
+              appointment={appointment}
+              onSaved={() => done("Prescription sent to the pharmacy")}
+              onClose={() => setOpen(null)}
+            />
+          )}
+          {open === "cancel" && (
+            <ConfirmDialog
+              title={declining ? "Decline this appointment?" : "Cancel this appointment?"}
+              confirmLabel={declining ? "Decline appointment" : "Cancel appointment"}
+              cancelLabel="Keep it"
+              onConfirm={cancel}
+              onClose={() => setOpen(null)}
+            >
+              {fullName(patient)} with Dr. {fullName(doctor)} on{" "}
+              {dateAndTime(appointment.appointmentTime)}. This cannot be undone.
+            </ConfirmDialog>
+          )}
+        </>
+      }
+    >
+      {(title) => (
+        <>
+          <time className="entry-tile" dateTime={appointment.appointmentTime}>
+            {clock(appointment.appointmentTime)}
+          </time>
+          <div className="entry-body">
+            <h3>{title}</h3>
+            <p className="entry-who">
+              {user.role === "ROLE_ADMIN" && `With Dr. ${fullName(doctor)}, ${doctor.speciality}`}
+              {user.role === "ROLE_DOCTOR" && `Age ${patient.age}, ${patient.phone}`}
+              {isPatient && doctor.speciality}
+            </p>
+            <p>{appointment.notes}</p>
+            {appointment.doctorComments && (
+              <p className="entry-comments">
+                <strong>Doctor's notes:</strong> {appointment.doctorComments}
+              </p>
+            )}
+            <ErrorNote>{error}</ErrorNote>
+          </div>
+          <div className="entry-side">
+            <span className="status">{statusLabels[status]}</span>
+            {actions.length > 0 && <div className="entry-actions">{actions}</div>}
+          </div>
+        </>
       )}
-      {open === "prescribe" && (
-        <PrescribeDialog
-          appointment={appointment}
-          onSaved={() => done("Prescription sent to the pharmacy")}
-          onClose={() => setOpen(null)}
-        />
-      )}
-      {open === "cancel" && (
-        <ConfirmDialog
-          title={declining ? "Decline this appointment?" : "Cancel this appointment?"}
-          confirmLabel={declining ? "Decline appointment" : "Cancel appointment"}
-          cancelLabel="Keep it"
-          onConfirm={cancel}
-          onClose={() => setOpen(null)}
-        >
-          {fullName(patient)} with Dr. {fullName(doctor)} on{" "}
-          {dateAndTime(appointment.appointmentTime)}. This cannot be undone.
-        </ConfirmDialog>
-      )}
-    </li>
+    </PopCard>
   );
 }
 
@@ -202,12 +229,13 @@ export default function AppointmentBook({ appointments, user, onChanged }: Appoi
     <div className="book">
       {[...days].map(([day, entries]) => {
         const first = entries[0].appointmentTime;
+        const near = relativeDay(day);
         return (
           <section className="day" key={day}>
             <h2 className="day-date">
               <span className="day-number">{dayNumber(first)}</span>{" "}
               <span className="day-name">
-                {weekday(first)} <span>{monthYear(first)}</span>
+                {near ? `${near}, ${weekday(first)}` : weekday(first)} <span>{monthYear(first)}</span>
               </span>
             </h2>
             <ul>

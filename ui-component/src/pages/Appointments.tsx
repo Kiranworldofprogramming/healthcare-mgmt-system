@@ -3,10 +3,11 @@ import { Link } from "react-router";
 import { api, appointmentsFor } from "../api";
 import AppointmentBook from "../AppointmentBook";
 import { useAuth, useUser } from "../auth";
-import { isPast } from "../format";
+import { fullName, isPast } from "../format";
 import { useAction, useLoad } from "../hooks";
 import type { Appointment, Doctor } from "../types";
 import { ErrorNote, Loaded, useToast } from "../ui";
+import { matches } from "./People";
 
 function AvailabilitySwitch({ doctor }: { doctor: Doctor }) {
   const { user, setUser } = useAuth();
@@ -65,9 +66,16 @@ const views: { id: View; label: string; empty: string; match: (a: Appointment) =
   },
 ];
 
+const searchLabels = {
+  ROLE_ADMIN: "Search by patient, doctor or speciality",
+  ROLE_DOCTOR: "Search by patient or reason",
+  ROLE_PATIENT: "Search by doctor or reason",
+};
+
 export default function Appointments() {
   const user = useUser();
   const [view, setView] = useState<View>("upcoming");
+  const [search, setSearch] = useState("");
   const { role } = user;
   const profileId = user.profile?.id;
   // Reload only for a different person, not when the profile's details change.
@@ -76,7 +84,7 @@ export default function Appointments() {
   const current = views.find((v) => v.id === view)!;
 
   return (
-    <>
+    <div className="directory">
       <div className="page-head">
         <h1>{role === "ROLE_ADMIN" ? "Appointments" : "Your appointments"}</h1>
         {role === "ROLE_PATIENT" && (
@@ -88,20 +96,46 @@ export default function Appointments() {
       </div>
       <Loaded {...state}>
         {(all) => {
-          const shown = all.filter(current.match);
+          const found = all.filter((a) =>
+            matches(
+              search,
+              fullName(a.patient),
+              `Dr. ${fullName(a.doctor)}`,
+              a.doctor.speciality,
+              a.notes,
+            ),
+          );
+          const shown = found.filter(current.match);
           // Soonest first for what is ahead, most recent first for what has happened.
           if (view === "past") shown.reverse();
           return (
             <>
+              {all.length > 0 && (
+                <input
+                  className="search"
+                  type="search"
+                  placeholder={searchLabels[role]}
+                  aria-label={searchLabels[role]}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              )}
               <div className="filters" role="group" aria-label="Show">
                 {views.map((v) => (
                   <button key={v.id} aria-pressed={v.id === view} onClick={() => setView(v.id)}>
-                    {v.label} <span className="count">{all.filter(v.match).length}</span>
+                    {v.label} <span className="count">{found.filter(v.match).length}</span>
                   </button>
                 ))}
               </div>
               {shown.length > 0 ? (
                 <AppointmentBook appointments={shown} user={user} onChanged={state.reload} />
+              ) : search.trim() ? (
+                <div className="empty">
+                  <p>No appointment matches here.</p>
+                  <button className="text-button" onClick={() => setSearch("")}>
+                    Clear search
+                  </button>
+                </div>
               ) : (
                 <p className="empty">
                   {current.empty}{" "}
@@ -114,6 +148,6 @@ export default function Appointments() {
           );
         }}
       </Loaded>
-    </>
+    </div>
   );
 }

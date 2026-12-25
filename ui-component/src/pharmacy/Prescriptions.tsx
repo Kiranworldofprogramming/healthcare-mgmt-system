@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { ClipboardList } from "lucide-react";
 import { api, type SaleLine } from "../api";
 import { useUser } from "../auth";
 import { dateAndTime, money, plural } from "../format";
 import { useAction, useLoad } from "../hooks";
+import { matches } from "../pages/People";
+import { Details, PopCard } from "../PopCard";
 import type { Medicine, Prescription, Sale } from "../types";
 import { ConfirmDialog, Dialog, ErrorNote, Field, Loaded, useToast } from "../ui";
 import { costOf, isEquivalent, nameOf, packPrice, unitsOf } from "./pricing";
@@ -187,29 +190,51 @@ export default function Prescriptions({ onPrepared }: { onPrepared: () => void }
   const state = useLoad(loadAll);
   const [showAll, setShowAll] = useState(role !== "ROLE_ADMIN");
   const [open, setOpen] = useState<Open>(null);
+  const [search, setSearch] = useState("");
   const close = () => setOpen(null);
 
   return (
     <>
-      {role === "ROLE_ADMIN" && (
+      {role !== "ROLE_PATIENT" && (
         <div className="pharmacy-tools">
-          <select
-            aria-label="Show"
-            value={showAll ? "all" : "waiting"}
-            onChange={(e) => setShowAll(e.target.value === "all")}
-          >
-            <option value="waiting">To prepare, last {DAYS_IN_QUEUE} days</option>
-            <option value="all">All prescriptions</option>
-          </select>
+          <input
+            className="search"
+            type="search"
+            placeholder="Search by patient or medicine"
+            aria-label="Search by patient or medicine"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {role === "ROLE_ADMIN" && (
+            <select
+              aria-label="Show"
+              value={showAll ? "all" : "waiting"}
+              onChange={(e) => setShowAll(e.target.value === "all")}
+            >
+              <option value="waiting">To prepare, last {DAYS_IN_QUEUE} days</option>
+              <option value="all">All prescriptions</option>
+            </select>
+          )}
         </div>
       )}
       <Loaded {...state}>
         {({ prescriptions, medicines }) => {
-          const shown = prescriptions.filter((p) => showAll || (hasMedicinesLeft(p) && isRecent(p)));
+          const listed = prescriptions.filter((p) => showAll || (hasMedicinesLeft(p) && isRecent(p)));
+          const shown = listed.filter((p) =>
+            matches(
+              search,
+              p.patientName,
+              `Dr. ${p.doctorName}`,
+              ...p.items.flatMap((item) => [item.medicine, item.genericName]),
+            ),
+          );
           const priced = new Map(medicines.map((m) => [m.id, m]));
           return (
             <>
-              {shown.length === 0 && (
+              {listed.length > 0 && shown.length === 0 && (
+                <p className="empty">No prescription matches.</p>
+              )}
+              {listed.length === 0 && (
                 <p className="empty">
                   {showAll ? "No prescriptions yet." : "No medicines are waiting to be prepared."}
                   {role === "ROLE_DOCTOR" &&
@@ -218,61 +243,95 @@ export default function Prescriptions({ onPrepared }: { onPrepared: () => void }
               )}
               <ul className="slips">
                 {shown.map((p) => (
-                  <li key={p.id}>
-                    <div className="slip-head">
-                      <div>
-                        <h2>{role === "ROLE_PATIENT" ? `Dr. ${p.doctorName}` : p.patientName}</h2>
-                        <p>
-                          {role === "ROLE_ADMIN" && `Dr. ${p.doctorName}, `}
-                          {dateAndTime(p.createdAt)}
-                        </p>
-                      </div>
-                      {p.cancelled && <span className="status">Cancelled</span>}
-                    </div>
-                    <ul className="slip-items">
-                      {p.items.map((item) => {
-                        const cost = costOf(priced.get(item.medicineId), leftOf(item));
-                        return (
-                          <li key={item.medicineId}>
+                  <PopCard
+                    key={p.id}
+                    className="card"
+                    name={role === "ROLE_PATIENT" ? `Dr. ${p.doctorName}` : p.patientName}
+                    more={
+                      <Details
+                        rows={[
+                          ["Patient", p.patientName],
+                          ["Prescribed by", `Dr. ${p.doctorName}`],
+                          [
+                            "Other brands",
+                            p.items.every((item) => item.substituteAllowed)
+                              ? "Allowed for every medicine"
+                              : p.items.some((item) => item.substituteAllowed)
+                                ? `Not allowed for ${p.items
+                                    .filter((item) => !item.substituteAllowed)
+                                    .map((item) => item.medicine)
+                                    .join(", ")}`
+                                : "Not allowed",
+                          ],
+                        ]}
+                      />
+                    }
+                  >
+                    {(title) => (
+                      <>
+                        <div className="card-head">
+                          <span className="avatar">
+                            <ClipboardList aria-hidden />
+                          </span>
+                          <div>
+                            <h2>{title}</h2>
                             <p>
-                              <strong>{item.medicine}</strong> ({item.genericName})
+                              {role === "ROLE_ADMIN" && `Dr. ${p.doctorName}, `}
+                              {dateAndTime(p.createdAt)}
                             </p>
-                            <p>
-                              {item.directions}, {plural(item.days, "day")}
-                            </p>
-                            <span className="slip-value">
-                              {item.supplied > 0
-                                ? `${item.supplied} of ${item.quantity} prepared`
-                                : `Quantity ${item.quantity}`}
-                            </span>
-                            {!p.cancelled && leftOf(item) > 0 && (
-                              <p className="hint">
-                                {cost === null
-                                  ? "Not enough in stock here"
-                                  : `In stock, about ${money(cost)}`}
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {p.advice && <p>Advice: {p.advice}</p>}
-                    <div className="row-actions">
-                      {role === "ROLE_ADMIN" && hasMedicinesLeft(p) && (
-                        <button onClick={() => setOpen({ kind: "prepare", prescription: p })}>
-                          Prepare medicines
-                        </button>
-                      )}
-                      {!p.cancelled && (
-                        <button onClick={() => setOpen({ kind: "print", prescription: p })}>Print</button>
-                      )}
-                      {role === "ROLE_DOCTOR" && !p.cancelled && p.items.every((i) => i.supplied === 0) && (
-                        <button onClick={() => setOpen({ kind: "cancel", prescription: p })}>
-                          Cancel prescription
-                        </button>
-                      )}
-                    </div>
-                  </li>
+                          </div>
+                          {p.cancelled && <span className="status">Cancelled</span>}
+                        </div>
+                        <ul className="slip-items">
+                          {p.items.map((item) => {
+                            const cost = costOf(priced.get(item.medicineId), leftOf(item));
+                            return (
+                              <li key={item.medicineId}>
+                                <p>
+                                  <strong>{item.medicine}</strong> ({item.genericName})
+                                </p>
+                                <p>
+                                  {item.directions}, {plural(item.days, "day")}
+                                </p>
+                                <span className="slip-value">
+                                  {item.supplied > 0
+                                    ? `${item.supplied} of ${item.quantity} prepared`
+                                    : `Quantity ${item.quantity}`}
+                                </span>
+                                {!p.cancelled && leftOf(item) > 0 && (
+                                  <p className="hint">
+                                    {cost === null
+                                      ? "Not enough in stock here"
+                                      : `In stock, about ${money(cost)}`}
+                                  </p>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {p.advice && (
+                          <p className="cheaper">
+                            <strong>Advice:</strong> {p.advice}
+                          </p>
+                        )}
+                        <div className="row-actions">
+                          {role === "ROLE_ADMIN" && hasMedicinesLeft(p) && (
+                            <button onClick={() => setOpen({ kind: "prepare", prescription: p })}>
+                              Prepare medicines
+                            </button>
+                          )}
+                          {!p.cancelled && (
+                            <button onClick={() => setOpen({ kind: "print", prescription: p })}>Print</button>
+                          )}
+                          {role === "ROLE_DOCTOR" && !p.cancelled && p.items.every((i) => i.supplied === 0) && (
+                            <button onClick={() => setOpen({ kind: "cancel", prescription: p })}>
+                              Cancel prescription
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </PopCard>
                 ))}
               </ul>
               {open?.kind === "prepare" && (

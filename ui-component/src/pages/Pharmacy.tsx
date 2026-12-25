@@ -21,7 +21,7 @@ export default function Pharmacy() {
   const { role } = useUser();
   const [view, setView] = useState<View>("prescriptions");
   return (
-    <>
+    <div className="directory">
       <div className="page-head">
         <h1>Pharmacy</h1>
       </div>
@@ -35,6 +35,6 @@ export default function Pharmacy() {
       {view === "prescriptions" && <Prescriptions onPrepared={() => setView("orders")} />}
       {view === "orders" && <Orders />}
       {view === "medicines" && <Medicines />}
-    </>
+    </div>
   );
 }

@@ -1,15 +1,18 @@
 import { useState } from "react";
+import { Droplet, Milk, Package, Pill, Syringe, Wind, type LucideIcon } from "lucide-react";
 import { api, type MedicineInput } from "../api";
 import { useUser } from "../auth";
 import { formValues } from "../forms";
 import { money } from "../format";
 import { useAction, useLoad } from "../hooks";
+import { PopCard } from "../PopCard";
 import type { Batch, Medicine, MedicineForm } from "../types";
 import { Dialog, ErrorNote, Field, Loaded, useToast } from "../ui";
 import {
   cheaperOption,
   expiryLabel,
   forms,
+  isEquivalent,
   monthFromNow,
   nameOf,
   packPrice,
@@ -296,6 +299,17 @@ function BatchesDialog({
   );
 }
 
+const formIcons: Record<MedicineForm, LucideIcon> = {
+  TABLET: Pill,
+  CAPSULE: Pill,
+  SYRUP: Milk,
+  INJECTION: Syringe,
+  CREAM: Package,
+  DROPS: Droplet,
+  INHALER: Wind,
+  OTHER: Package,
+};
+
 function StockStatus({ medicine }: { medicine: Medicine }) {
   const level =
     medicine.available === 0 ? "none" : medicine.available <= medicine.reorderLevel ? "low" : "ok";
@@ -303,6 +317,31 @@ function StockStatus({ medicine }: { medicine: Medicine }) {
     <span className="status" data-stock={level}>
       {level === "none" ? "Out of stock" : `${unitsOf(medicine, medicine.available)} left`}
     </span>
+  );
+}
+
+/** Every other brand with the same salt, strength and form, cheapest first. */
+function OtherBrands({ medicine, all }: { medicine: Medicine; all: Medicine[] }) {
+  const perUnit = (m: Medicine) => (m.mrp ?? Infinity) / m.packSize;
+  const others = all
+    .filter((m) => m.id !== medicine.id && m.active && isEquivalent(m, medicine))
+    .sort((a, b) => perUnit(a) - perUnit(b));
+  return (
+    <section className="pop-more">
+      <h3>Other brands of the same medicine</h3>
+      {others.length === 0 ? (
+        <p className="card-meta">None are sold here.</p>
+      ) : (
+        <ul>
+          {others.map((m) => (
+            <li key={m.id}>
+              <strong>{nameOf(m)}</strong>
+              <span>{m.available > 0 ? packPrice(m) : "Out of stock"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -367,43 +406,59 @@ export default function Medicines() {
             );
           }
           return (
-            <ul className="stock">
+            <ul className="plates">
               {shown.map((m) => {
                 const cheaper = cheaperOption(m, all);
+                const Icon = formIcons[m.form];
                 return (
-                  <li key={m.id}>
-                    <div>
-                      <h2>{nameOf(m)}</h2>
-                      <p>
-                        {m.genericName}, {forms[m.form].label.toLowerCase()}, {m.manufacturer}
-                      </p>
-                      <p>{m.prescriptionOnly ? "Needs a prescription" : "No prescription needed"}</p>
-                    </div>
-                    <p className="stock-price">
-                      {m.mrp !== null && (
-                        <>
-                          <strong>{money(m.mrp)}</strong> for {unitsOf(m, m.packSize)}
-                        </>
-                      )}
-                    </p>
-                    <StockStatus medicine={m} />
-                    {cheaper && (
-                      <p className="cheaper">
-                        Same medicine for less: {nameOf(cheaper)}, {packPrice(cheaper)}
-                      </p>
-                    )}
-                    {isAdmin && (
-                      <div className="row-actions">
-                        {m.active && (
-                          <button onClick={() => setOpen({ kind: "stock", medicine: m })}>
-                            Add stock
-                          </button>
+                  <PopCard
+                    key={m.id}
+                    className="card"
+                    name={nameOf(m)}
+                    more={<OtherBrands medicine={m} all={all} />}
+                  >
+                    {(title) => (
+                      <>
+                        <div className="card-head">
+                          <span className="avatar">
+                            <Icon aria-hidden />
+                          </span>
+                          <div>
+                            <h2>{title}</h2>
+                            <p>{m.genericName}</p>
+                          </div>
+                        </div>
+                        <div className="card-status">
+                          <StockStatus medicine={m} />
+                          {m.mrp !== null && (
+                            <p className="stock-price">
+                              <strong>{money(m.mrp)}</strong> for {unitsOf(m, m.packSize)}
+                            </p>
+                          )}
+                        </div>
+                        <p className="card-meta">
+                          {forms[m.form].label} by {m.manufacturer}.{" "}
+                          {m.prescriptionOnly ? "Needs a prescription." : "No prescription needed."}
+                        </p>
+                        {cheaper && (
+                          <p className="cheaper">
+                            Same medicine for less: <strong>{nameOf(cheaper)}</strong>, {packPrice(cheaper)}
+                          </p>
                         )}
-                        <button onClick={() => setOpen({ kind: "batches", medicine: m })}>Batches</button>
-                        <button onClick={() => setOpen({ kind: "edit", medicine: m })}>Edit</button>
-                      </div>
+                        {isAdmin && (
+                          <div className="row-actions">
+                            {m.active && (
+                              <button onClick={() => setOpen({ kind: "stock", medicine: m })}>
+                                Add stock
+                              </button>
+                            )}
+                            <button onClick={() => setOpen({ kind: "batches", medicine: m })}>Batches</button>
+                            <button onClick={() => setOpen({ kind: "edit", medicine: m })}>Edit</button>
+                          </div>
+                        )}
+                      </>
                     )}
-                  </li>
+                  </PopCard>
                 );
               })}
             </ul>

@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { Pill, Stethoscope } from "lucide-react";
 import { api } from "../api";
 import { useUser } from "../auth";
 import { formValues } from "../forms";
 import { dateAndTime, fullName, money } from "../format";
 import { useAction, useLoad } from "../hooks";
+import { Details, PopCard } from "../PopCard";
 import { openRazorpay } from "../razorpay";
 import type { Bill, Checkout, OnlineMethod, PaymentMethod } from "../types";
 import { ConfirmDialog, Dialog, ErrorNote, Field, Loaded, useToast } from "../ui";
+import { matches } from "./People";
 
 const methodLabels: Record<PaymentMethod, string> = { UPI: "UPI", CARD: "Card", CASH: "Cash" };
 
@@ -241,6 +244,8 @@ function ReceiptDialog({ bill, onClose }: { bill: Bill; onClose: () => void }) {
   );
 }
 
+const totalLabels = { PENDING: "To pay in total", PAID: "Paid in total" };
+
 type Open =
   | { kind: "new" }
   | { kind: "pay" | "receipt" | "cancel"; bill: Bill }
@@ -255,6 +260,7 @@ export default function Payments() {
   const state = useLoad(api.bills);
   const online = useAction();
   const [view, setView] = useState<Bill["status"]>("PENDING");
+  const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   const done = (message: string) => {
@@ -287,7 +293,7 @@ export default function Payments() {
   };
 
   return (
-    <>
+    <div className="directory">
       <div className="page-head">
         <h1>Payments</h1>
         {isAdmin && state.data && (
@@ -304,19 +310,45 @@ export default function Payments() {
       <ErrorNote>{online.error}</ErrorNote>
       <Loaded {...state}>
         {(all) => {
-          const shown = all.filter((b) => b.status === view);
+          const found = all.filter((b) =>
+            matches(
+              search,
+              b.patientName,
+              b.doctorName ? `Dr. ${b.doctorName}` : "",
+              b.description,
+              b.receiptNumber ?? "",
+            ),
+          );
+          const shown = found.filter((b) => b.status === view);
           const total = shown.reduce((sum, b) => sum + (b.test ? 0 : b.amount), 0);
           return (
             <>
+              {isAdmin && all.length > 0 && (
+                <input
+                  className="search"
+                  type="search"
+                  placeholder="Search by patient, doctor or receipt"
+                  aria-label="Search by patient, doctor or receipt"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              )}
               <div className="filters" role="group" aria-label="Show">
                 {(["PENDING", "PAID", "CANCELLED"] as const).map((s) => (
                   <button key={s} aria-pressed={s === view} onClick={() => setView(s)}>
                     {statusLabels[s]}{" "}
-                    <span className="count">{all.filter((b) => b.status === s).length}</span>
+                    <span className="count">{found.filter((b) => b.status === s).length}</span>
                   </button>
                 ))}
               </div>
-              {shown.length === 0 ? (
+              {shown.length === 0 && search.trim() ? (
+                <div className="empty">
+                  <p>No bill matches here.</p>
+                  <button className="text-button" onClick={() => setSearch("")}>
+                    Clear search
+                  </button>
+                </div>
+              ) : shown.length === 0 ? (
                 <p className="empty">
                   {view === "PENDING"
                     ? "Nothing to pay."
@@ -324,72 +356,100 @@ export default function Payments() {
                 </p>
               ) : (
                 <>
-                  <ul className="bills">
-                    {shown.map((b) => (
-                      <li key={b.id}>
-                        <div>
-                          <h2>{isAdmin ? b.patientName : b.description}</h2>
-                          <p>
-                            {[
-                              isAdmin && b.description,
-                              b.doctorName && `Dr. ${b.doctorName}`,
-                              dateAndTime(b.appointmentTime ?? b.createdAt),
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </p>
-                          {b.status === "PAID" && b.method && b.paidAt && (
-                            <p>
-                              {methodLabels[b.method]}, {dateAndTime(b.paidAt)}
-                            </p>
-                          )}
-                          {b.test && <p className="test-note">Test payment. No money was taken.</p>}
-                          {b.refundDue && (
-                            <p className="error-note">
-                              An online payment also arrived for this bill.{" "}
-                              {isAdmin
-                                ? `Refund ${b.reference} in the Razorpay dashboard.`
-                                : "Ask the front desk for a refund."}
-                            </p>
-                          )}
-                        </div>
-                        <p className="bill-amount">{money(b.amount)}</p>
-                        <div className="entry-actions">
-                          {b.status === "PENDING" && (
-                            <button
-                              className="button primary"
-                              disabled={online.busy}
-                              onClick={() => setOpen({ kind: "pay", bill: b })}
-                            >
-                              {isAdmin ? "Take payment" : "Pay"}
-                            </button>
-                          )}
-                          {b.status === "PENDING" && isAdmin && (
-                            <button
-                              className="button"
-                              onClick={() => setOpen({ kind: "cancel", bill: b })}
-                            >
-                              Cancel bill
-                            </button>
-                          )}
-                          {b.status === "PAID" && (
-                            <button
-                              className="button"
-                              onClick={() => setOpen({ kind: "receipt", bill: b })}
-                            >
-                              Receipt
-                            </button>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
                   {view !== "CANCELLED" && (
                     <p className="bill-total">
-                      Total {money(total)}
-                      {shown.some((b) => b.test) && ", without test payments"}
+                      {totalLabels[view]} <strong>{money(total)}</strong>
+                      {shown.some((b) => b.test) && " without test payments"}
                     </p>
                   )}
+                  <ul className="bills">
+                    {shown.map((b) => (
+                      <PopCard
+                        key={b.id}
+                        className="entry"
+                        status={b.status}
+                        name={isAdmin ? b.patientName : b.description}
+                        more={
+                          <Details
+                            rows={[
+                              ["Status", statusLabels[b.status]],
+                              ["Patient", b.patientName],
+                              ["For", b.description],
+                              ["Billed on", dateAndTime(b.createdAt)],
+                              ["Receipt number", b.receiptNumber],
+                              ["Payment reference", b.reference],
+                            ]}
+                          />
+                        }
+                      >
+                        {(title) => (
+                          <>
+                            <span className="entry-tile">
+                              {b.saleId ? <Pill aria-hidden /> : <Stethoscope aria-hidden />}
+                            </span>
+                            <div className="entry-body">
+                              <h2>{title}</h2>
+                              <p className="entry-who">
+                                {[isAdmin && b.description, b.doctorName && `Dr. ${b.doctorName}`]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                              </p>
+                              <p className="entry-who">
+                                {b.appointmentTime ? "Visit on" : "Billed on"}{" "}
+                                {dateAndTime(b.appointmentTime ?? b.createdAt)}
+                              </p>
+                              {b.status === "PAID" && b.method && b.paidAt && (
+                                <p className="entry-who">
+                                  Paid by {methodLabels[b.method]} on {dateAndTime(b.paidAt)}
+                                </p>
+                              )}
+                              {b.test && <p className="test-note">Test payment. No money was taken.</p>}
+                              {b.refundDue && (
+                                <p className="error-note">
+                                  An online payment also arrived for this bill.{" "}
+                                  {isAdmin
+                                    ? `Refund ${b.reference} in the Razorpay dashboard.`
+                                    : "Ask the front desk for a refund."}
+                                </p>
+                              )}
+                            </div>
+                            <div className="entry-side">
+                              <p className="bill-amount">{money(b.amount)}</p>
+                              {b.status !== "CANCELLED" && (
+                                <div className="entry-actions">
+                                  {b.status === "PENDING" && (
+                                    <button
+                                      className="button primary"
+                                      disabled={online.busy}
+                                      onClick={() => setOpen({ kind: "pay", bill: b })}
+                                    >
+                                      {isAdmin ? "Take payment" : "Pay"}
+                                    </button>
+                                  )}
+                                  {b.status === "PENDING" && isAdmin && (
+                                    <button
+                                      className="text-button"
+                                      onClick={() => setOpen({ kind: "cancel", bill: b })}
+                                    >
+                                      Cancel bill
+                                    </button>
+                                  )}
+                                  {b.status === "PAID" && (
+                                    <button
+                                      className="button"
+                                      onClick={() => setOpen({ kind: "receipt", bill: b })}
+                                    >
+                                      Receipt
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </PopCard>
+                    ))}
+                  </ul>
                 </>
               )}
               {open?.kind === "new" && (
@@ -435,6 +495,6 @@ export default function Payments() {
             : "You can create a new bill for the same appointment afterwards."}
         </ConfirmDialog>
       )}
-    </>
+    </div>
   );
 }
