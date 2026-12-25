@@ -259,6 +259,11 @@ textarea {
   font-weight: 750;
   white-space: nowrap;
 }
+a.brand {
+  align-self: flex-start;
+  color: inherit;
+  text-decoration: none;
+}
 .brand img {
   width: 2rem;
   height: 2rem;
@@ -996,36 +1001,91 @@ dialog .day-name {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100dvh;
+  font-size: 1rem;
 }
-.directory {
+.welcome :is(h1, .button, .brand) {
+  font-weight: 600;
+}
+.welcome h1 {
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+}
+.welcome .brand {
+  font-size: 1.125rem;
+}
+.welcome .field label {
+  font-weight: 550;
+}
+.lobby {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 3rem;
-  padding: 3rem;
+  gap: 2rem;
+  height: 100dvh;
+  padding: 0 3rem;
+  /* The floor, with its painted line */
+  border-bottom: 5rem solid var(--navy);
+  background: var(--yellow);
+}
+.lobby::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -2.875rem;
+  left: 0;
+  height: 0.75rem;
+  background: var(--yellow);
+}
+.lobby dl {
+  position: relative;
+  margin-top: 3rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 4px;
   background: var(--navy);
+  box-shadow: 10px 10px 0 #eab020;
   color: var(--white);
 }
-.directory dt {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.lobby dl::before,
+.lobby dl::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 12%;
+  width: 6px;
+  height: 3rem;
+  background: var(--navy);
 }
-.directory dd {
-  padding: 0.25rem 0 1.25rem;
+.lobby dl::after {
+  right: 12%;
+  left: auto;
 }
-.directory dd + dt {
-  padding-top: 1.25rem;
-  border-top: 4px solid var(--yellow);
+.lobby dl div {
+  padding: 0.75rem 0;
 }
-.directory dd:last-child {
-  padding-bottom: 0;
+.lobby dl div + div {
+  border-top: 1.5px solid var(--navy-light);
+}
+.lobby dt {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.lobby .corridor {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.welcome-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2rem 3rem;
 }
 .welcome main {
   display: grid;
+  flex: 1;
   align-items: center;
-  padding: 3rem;
+  justify-items: center;
+  padding: 2rem 0;
 }
 .welcome form {
   width: 100%;
@@ -1149,17 +1209,15 @@ dialog .day-name {
   }
   .welcome {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
   }
-  .directory {
-    padding: 1rem;
-  }
-  .directory dl {
+  .lobby {
     display: none;
+  }
+  .welcome-side {
+    padding: 0.875rem 1.25rem 2rem;
   }
   .welcome main {
     align-items: start;
-    padding: 2rem 1rem;
   }
   .welcome form {
     max-width: none;
@@ -1220,5 +1278,325 @@ dialog .entry-body {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* Landing page: a corridor whose floor line leads into the steps of a visit */
+html:has(.landing) {
+  scroll-behavior: smooth;
+}
+.landing {
+  --side: max(1.25rem, calc((100vw - 74rem) / 2));
+  overflow-x: clip;
+  font-size: 1rem;
+}
+.landing :is(h1, h2, h3, strong, .button, .brand) {
+  font-weight: 600;
+}
+.landing .brand {
+  font-size: 1.125rem;
+}
+.landing h2 {
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  letter-spacing: -0.015em;
+}
+.landing h3 {
+  font-size: 1.0625rem;
+}
+.landing figure {
+  min-width: 0;
+  margin: 0;
+}
+.landing figcaption {
+  margin-top: 0.75rem;
+}
+.landing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem var(--side);
+}
+.arrival {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 3rem;
+  padding: 0 var(--side);
+  background: var(--yellow);
+  color: var(--navy);
+}
+.arrival-text {
+  align-self: center;
+  padding: 3rem 0;
+}
+.arrival h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.875rem, 3.5vw, 2.625rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.arrival-text > p {
+  max-width: 30rem;
+  font-size: 1.0625rem;
+}
+.arrival-text .emergency {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+}
+.emergency a {
+  font-weight: 600;
+}
+.arrival-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.hanging-sign {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 3rem;
+  border-radius: 4px;
+  background: var(--navy);
+  box-shadow: 10px 10px 0 #eab020;
+}
+/* The rods that hold the sign */
+.hanging-sign::before,
+.hanging-sign::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 12%;
+  width: 6px;
+  height: 3rem;
+  background: var(--navy);
+}
+.hanging-sign::after {
+  right: 12%;
+  left: auto;
+}
+.hanging-sign a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  color: var(--white);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.hanging-sign a:hover {
+  background: var(--navy-light);
+}
+.hanging-sign svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.2rem;
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--navy);
+}
+.corridor {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.route {
+  padding: 3rem var(--side) 4rem;
+  background: var(--navy);
+  color: var(--white);
+}
+.route ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* The line painted on the floor, from one edge of the screen to the other */
+.route ol::before {
+  content: "";
+  position: absolute;
+  top: 0.625rem;
+  left: calc(-1 * var(--side));
+  width: 100vw;
+  height: 0.75rem;
+  background: var(--yellow);
+}
+.route li {
+  position: relative;
+  padding-top: 3.25rem;
+}
+.route li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  box-sizing: border-box;
+  border: 0.5rem solid var(--yellow);
+  border-radius: 50%;
+  background: var(--navy);
+}
+.route li p {
+  margin-top: 0.375rem;
+}
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 2rem 4.5rem;
+  align-items: center;
+  padding: 5rem var(--side);
+}
+.stop-text p {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+.landing .readings {
+  border-bottom: 1.5px solid var(--line);
+}
+.landing .readings li {
+  padding: 1.125rem 0;
+}
+.counter {
+  background: var(--blue-pale);
+}
+.price-tags div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--white);
+}
+.price-tags .lower {
+  background: var(--navy);
+  color: var(--white);
+}
+.price-tags dt {
+  font-weight: 500;
+}
+.price-tags dd {
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.pay ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.pay li svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--navy);
+}
+.help-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem 4.5rem;
+  align-items: center;
+  padding: 4.5rem var(--side);
+  background: var(--yellow);
+  color: var(--navy);
+}
+.help-desk p {
+  margin-top: 0.75rem;
+}
+.help-desk li {
+  width: fit-content;
+  padding: 0.75rem 1.125rem;
+  border-radius: 4px;
+  background: var(--white);
+  font-weight: 500;
+}
+.help-desk li + li {
+  margin-top: 0.625rem;
+}
+.landing-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2.5rem;
+  padding: 2rem var(--side);
+  background: var(--navy);
+  color: var(--white);
+}
+.landing-foot .brand {
+  margin-right: auto;
+}
+.landing-foot a {
+  color: inherit;
+}
+@media (max-width: 52rem) {
+  .arrival {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .arrival-text {
+    padding: 2.25rem 0 0;
+  }
+  .hanging-sign {
+    margin-top: 2.5rem;
+  }
+  /* Nothing to hang from here, so the sign stands on the wall */
+  .hanging-sign::before,
+  .hanging-sign::after {
+    content: none;
+  }
+  .route {
+    padding-block: 2.5rem 3rem;
+  }
+  .route ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .route ol::before {
+    top: 0;
+    bottom: -3rem;
+    left: 0.625rem;
+    width: 0.75rem;
+    height: auto;
+  }
+  .route li {
+    padding: 0.125rem 0 0 3.25rem;
+  }
+  .stop,
+  .help-desk {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 3rem;
+  }
+}
+@media (max-width: 30rem) {
+  .hanging-sign {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.375rem 0;
+  }
+  .hanging-sign a {
+    padding: 0.625rem 1rem;
+  }
+  .pay ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pay li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+  .pay li svg {
+    grid-row: span 2;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) {
+    scroll-behavior: auto;
   }
 }

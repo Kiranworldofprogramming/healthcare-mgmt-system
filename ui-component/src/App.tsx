@@ -5,6 +5,7 @@ import Appointments from "./pages/Appointments";
 import Assistant from "./pages/Assistant";
 import Book from "./pages/Book";
 import Guide from "./pages/Guide";
+import Landing from "./pages/Landing";
 import Payments from "./pages/Payments";
 import { Doctors, Patients } from "./pages/People";
 import Pharmacy from "./pages/Pharmacy";
@@ -35,6 +36,7 @@ export default function App() {
   if (!user) {
     return (
       <Routes>
+        <Route index element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<Navigate to="/login" replace />} />

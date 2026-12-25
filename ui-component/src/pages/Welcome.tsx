@@ -2,27 +2,45 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import Corridor from "../Corridor";
 import { formValues } from "../forms";
 import { useAction } from "../hooks";
 import { ErrorNote, Field } from "../ui";
 
-function Welcome({ children }: { children: ReactNode }) {
+type Sign = { title: string; text: string }[];
+
+const whoSignsIn: Sign = [
+  { title: "Patients", text: "Book a visit and read your doctor's notes" },
+  { title: "Doctors", text: "Reply to requests and complete visits" },
+  { title: "Front desk", text: "Manage doctors, patients and bookings" },
+];
+
+const whatPatientsGet: Sign = [
+  { title: "Appointments", text: "Book a doctor and read their notes" },
+  { title: "Pharmacy", text: "See your prescriptions and what they cost" },
+  { title: "Payments", text: "Pay your bills and keep the receipts" },
+];
+
+function Welcome({ sign, children }: { sign: Sign; children: ReactNode }) {
   return (
     <div className="welcome">
-      <aside className="directory">
-        <p className="brand">
-          <img src="/icon.svg" alt="" /> Smart Healthcare
-        </p>
+      <aside className="lobby">
         <dl>
-          <dt>Patients</dt>
-          <dd>Book a visit and read your doctor's notes</dd>
-          <dt>Doctors</dt>
-          <dd>Reply to requests and complete visits</dd>
-          <dt>Front desk</dt>
-          <dd>Manage doctors, patients and bookings</dd>
+          {sign.map(({ title, text }) => (
+            <div key={title}>
+              <dt>{title}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
         </dl>
+        <Corridor />
       </aside>
-      <main>{children}</main>
+      <div className="welcome-side">
+        <Link className="brand" to="/">
+          <img src="/icon.svg" alt="" /> Smart Healthcare
+        </Link>
+        <main>{children}</main>
+      </div>
     </div>
   );
 }
@@ -31,7 +49,7 @@ export function Login() {
   const { signIn } = useAuth();
   const { busy, error, run } = useAction();
   return (
-    <Welcome>
+    <Welcome sign={whoSignsIn}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -65,7 +83,7 @@ export function Register() {
   const { signIn } = useAuth();
   const { busy, error, run } = useAction();
   return (
-    <Welcome>
+    <Welcome sign={whatPatientsGet}>
       <form
         onSubmit={(e) => {
           const value = formValues(e);
