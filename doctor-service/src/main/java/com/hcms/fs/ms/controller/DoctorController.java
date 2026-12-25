@@ -86,7 +86,7 @@ public class DoctorController {
             Doctor updatedDoctor = doctorService.updateDoctorById(id, doctor);
             return ResponseEntity.status(200).body(new GenericResponse<>("Doctor updated successfully", updatedDoctor));
         } catch(Exception e) {
-            logger.error("Error updating doctor: " + e.getMessage());
+            logger.error("Error updating doctor: {}", e.getMessage());
             return ResponseEntity.status(500).body(new GenericResponse<>("Error updating doctor"));
         }
     }
@@ -98,7 +98,7 @@ public class DoctorController {
             doctorService.deleteDoctorById(id);
             return ResponseEntity.status(200).body(new GenericResponse<>("Doctor deleted successfully"));
         } catch(Exception e) {
-            logger.error("Error deleting doctor: " + e.getMessage());
+            logger.error("Error deleting doctor: {}", e.getMessage());
             return ResponseEntity.status(500).body(new GenericResponse<>("Error deleting doctor"));
         }
     }

@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ai-service
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+
+server:
+  port: 8080
+
+logging:
+  level:
+    # LangChain4j's warnings can repeat what a patient wrote, so they stay out of the log.
+    dev.langchain4j: "off"
+
+jwt:
+  # The same secret that auth-service signs login tokens with.
+  secret: ${JWT_SECRET}
+
+ai:
+  # company:model, such as anthropic:claude-sonnet-5-5. Empty turns the assistant off.
+  model: ${AI_MODEL:}
+  api-key: ${AI_API_KEY:}
+  base-url: ${AI_BASE_URL:}
+
+clinic:
+  timezone: ${CLINIC_TIMEZONE:Asia/Kolkata}
+
+hospital:
+  doctor-url: ${DOCTOR_SERVICE_URL:http://doctor-service:8080/api/v1/doctor}
+  patient-url: ${PATIENT_SERVICE_URL:http://patient-service:8080/api/v1/patient}
+  appointment-url: ${APPOINTMENT_SERVICE_URL:http://appointment-service:8080/api/v1/appointments}

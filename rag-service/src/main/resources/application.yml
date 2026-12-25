@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: rag-service
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+  datasource:
+    url: ${RAG_DB_URL:jdbc:postgresql://rag-db:5432/rag}
+    username: ${RAG_DB_USER:rag}
+    password: ${RAG_DB_PASSWORD}
+  ai:
+    model:
+      # ollama keeps everything on this computer. openai sends text, without personal details, to OpenAI.
+      chat: ${RAG_AI:ollama}
+      embedding: ${RAG_AI:ollama}
+      image: none
+      moderation: none
+      decision: none
+      audio:
+        speech: none
+        transcription: none
+    ollama:
+      base-url: ${OLLAMA_URL:http://ollama:11434}
+      init:
+        # Downloads the models on the first start, which can take a while.
+        pull-model-strategy: when_missing
+        timeout: 2h
+      chat:
+        model: ${RAG_CHAT_MODEL:gemma3:4b}
+        temperature: 0
+        num-ctx: 8192
+      embedding:
+        # Understands many languages, Hindi included.
+        model: ${RAG_EMBEDDING_MODEL:bge-m3}
+    openai:
+      api-key: ${OPENAI_API_KEY:not-set}
+      chat:
+        model: ${RAG_CHAT_MODEL:gpt-5.4-mini}
+      embedding:
+        model: ${RAG_EMBEDDING_MODEL:text-embedding-3-small}
+        dimensions: 1024
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        # The size of a bge-m3 embedding. A model with another size needs this changed and an empty database.
+        dimensions: 1024
+
+server:
+  port: 8080
+
+logging:
+  level:
+    # Keeps questions and documents out of the log.
+    org.springframework.ai: error
+
+jwt:
+  # The same secret that auth-service signs login tokens with.
+  secret: ${JWT_SECRET}
+
+hospital:
+  doctor-url: ${DOCTOR_SERVICE_URL:http://doctor-service:8080/api/v1/doctor}
+  patient-url: ${PATIENT_SERVICE_URL:http://patient-service:8080/api/v1/patient}
+
+rag:
+  # From 0 to 1. Raise it if answers use unrelated text, lower it if good documents are missed.
+  min-similarity: ${RAG_MIN_SIMILARITY:0.4}

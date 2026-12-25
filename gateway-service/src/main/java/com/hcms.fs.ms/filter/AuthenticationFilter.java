@@ -1,7 +1,7 @@
 package com.hcms.fs.ms.filter;
 
-import com.hungrycoders.config.JwtUtil;
-import com.hungrycoders.config.RouterValidator;
+import com.hcms.fs.ms.config.JwtUtil;
+import com.hcms.fs.ms.config.RouterValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.cloud.gateway.filter.GatewayFilter;

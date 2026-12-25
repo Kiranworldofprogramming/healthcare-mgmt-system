@@ -1,6 +1,6 @@
 package com.hcms.fs.ms.config;
 
-import com.hungrycoders.filter.AuthenticationFilter;
+import com.hcms.fs.ms.filter.AuthenticationFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;

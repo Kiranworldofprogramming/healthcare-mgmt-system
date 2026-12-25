@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: pharmacy-service
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+
+server:
+  port: 8080
+
+jwt:
+  # The same secret that auth-service signs login tokens with.
+  secret: ${JWT_SECRET}
+
+clinic:
+  # Decides when a medicine's expiry month is over.
+  timezone: ${CLINIC_TIMEZONE:Asia/Kolkata}
+
+services:
+  appointment-url: ${APPOINTMENT_SERVICE_URL:http://appointment-service:8080/api/v1/appointments}
+  patient-url: ${PATIENT_SERVICE_URL:http://patient-service:8080/api/v1/patient}
+  payment-url: ${PAYMENT_SERVICE_URL:http://payment-service:8080/api/v1/payments}
