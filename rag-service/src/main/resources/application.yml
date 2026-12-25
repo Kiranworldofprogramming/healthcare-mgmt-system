@@ -11,28 +11,15 @@ spring:
     password: ${RAG_DB_PASSWORD}
   ai:
     model:
-      # ollama keeps everything on this computer. openai sends text, without personal details, to OpenAI.
-      chat: ${RAG_AI:ollama}
-      embedding: ${RAG_AI:ollama}
+      # Sends questions and document text to OpenAI, after the personal data filter.
+      chat: ${RAG_AI:openai}
+      embedding: ${RAG_AI:openai}
       image: none
       moderation: none
       decision: none
       audio:
         speech: none
         transcription: none
-    ollama:
-      base-url: ${OLLAMA_URL:http://ollama:11434}
-      init:
-        # Downloads the models on the first start, which can take a while.
-        pull-model-strategy: when_missing
-        timeout: 2h
-      chat:
-        model: ${RAG_CHAT_MODEL:gemma3:4b}
-        temperature: 0
-        num-ctx: 8192
-      embedding:
-        # Understands many languages, Hindi included.
-        model: ${RAG_EMBEDDING_MODEL:bge-m3}
     openai:
       api-key: ${OPENAI_API_KEY:not-set}
       chat:
@@ -43,7 +30,7 @@ spring:
     vectorstore:
       pgvector:
         initialize-schema: true
-        # The size of a bge-m3 embedding. A model with another size needs this changed and an empty database.
+        # Must match the embedding dimensions above. Changing the model or size needs an empty database.
         dimensions: 1024
 
 server:

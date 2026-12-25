@@ -194,7 +194,7 @@ services:
             - AI_BASE_URL=${AI_BASE_URL:-}
         restart: always
 
-    # The hospital guide. It downloads AI models of several GB, so it only starts with:
+    # The hospital guide. It uses OpenAI, which is billed, so it only starts with:
     # docker compose --profile guide up -d --build
     rag-service:
         profiles: ["guide"]
@@ -206,17 +206,19 @@ services:
         depends_on:
             rag-db:
                 condition: service_healthy
-            ollama:
-                condition: service_started
         environment:
             - JWT_SECRET=${JWT_SECRET}
             - RAG_DB_PASSWORD=${RAG_DB_PASSWORD:-}
+            - RAG_AI=openai
+            - OPENAI_API_KEY=${OPENAI_API_KEY:-}
         restart: always
 
     rag-db:
         profiles: ["guide"]
         image: pgvector/pgvector:pg17
         container_name: rag-db
+        ports:
+            - "127.0.0.1:5433:5432"
         networks:
             - app-network
         environment:
@@ -231,15 +233,6 @@ services:
             retries: 12
         restart: always
 
-    ollama:
-        profiles: ["guide"]
-        image: ollama/ollama
-        container_name: ollama
-        networks:
-            - app-network
-        volumes:
-            - ollama:/root/.ollama
-        restart: always
 
     ui-service:
         build:
