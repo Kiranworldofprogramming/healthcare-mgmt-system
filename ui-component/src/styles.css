@@ -1104,6 +1104,47 @@ a.brand {
   text-underline-offset: 0.2em;
 }
 
+/* Loading data */
+.slip-head h3 {
+  font-size: 1.25rem;
+}
+.data-upload {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+.data-problems {
+  max-height: 20rem;
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  overflow-y: auto;
+  list-style: disc;
+}
+.data-columns {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+.data-columns dt {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.data-columns dd {
+  margin: 0;
+  color: var(--muted);
+}
+.status[data-outcome="LOADED"] {
+  background: var(--green-pale);
+  color: var(--green);
+}
+.status[data-outcome="FAILED"] {
+  background: var(--red-pale);
+  color: #7d1913;
+}
+
 /* Hospital guide */
 .guide-sources {
   color: var(--muted);

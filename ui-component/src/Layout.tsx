@@ -2,6 +2,7 @@ import {
   BookOpenText,
   CalendarDays,
   CalendarPlus,
+  FileUp,
   IndianRupee,
   LogOut,
   MessageCircleQuestion,
@@ -29,6 +30,7 @@ const links: Record<User["role"], (typeof appointments)[]> = {
     payments,
     assistant,
     guide,
+    { to: "/data", label: "Load data", icon: FileUp },
   ],
   ROLE_DOCTOR: [appointments, pharmacy, assistant, guide],
   ROLE_PATIENT: [

@@ -5,10 +5,10 @@ import AppointmentBook from "../AppointmentBook";
 import { useUser } from "../auth";
 import { NewLoginDialog, PatientForm } from "../forms";
 import { dateAndTime, fullName, isPast, plural } from "../format";
-import { useLoad } from "../hooks";
+import { useAction, useLoad } from "../hooks";
 import { PopCard } from "../PopCard";
 import type { Appointment, Doctor, NewLogin, Patient } from "../types";
-import { Avatar, Dialog, Loaded, useToast } from "../ui";
+import { Avatar, Dialog, ErrorNote, Loaded, useToast } from "../ui";
 
 export const matches = (search: string, ...texts: string[]) =>
   texts.join(" ").toLowerCase().includes(search.trim().toLowerCase());
@@ -94,6 +94,11 @@ export function Contact({ person, children }: { person: Doctor | Patient; childr
 
 const SHOWN_NEXT = 3;
 
+const upcoming = (all: Appointment[]) =>
+  all
+    .filter((a) => !isPast(a) && (a.status === "PENDING" || a.status === "CONFIRMED"))
+    .sort((a, b) => a.appointmentTime.localeCompare(b.appointmentTime));
+
 /** The next few visits, loaded when a doctor's or patient's card is popped out. */
 export function NextAppointments({
   load,
@@ -109,9 +114,7 @@ export function NextAppointments({
       <h3>Next appointments</h3>
       <Loaded {...state}>
         {(all) => {
-          const next = all
-            .filter((a) => !isPast(a) && (a.status === "PENDING" || a.status === "CONFIRMED"))
-            .sort((a, b) => a.appointmentTime.localeCompare(b.appointmentTime));
+          const next = upcoming(all);
           if (next.length === 0) return <p className="card-meta">Nothing coming up.</p>;
           return (
             <>
@@ -134,6 +137,63 @@ export function NextAppointments({
         }}
       </Loaded>
     </section>
+  );
+}
+
+/** Offers to delete only once the appointments are loaded, so that the warning is never missed. */
+function DeletePatientDialog({
+  patient,
+  onDeleted,
+  onClose,
+}: {
+  patient: Patient;
+  onDeleted: () => void;
+  onClose: () => void;
+}) {
+  const [loader] = useState(() => () => api.patientAppointments(patient.id));
+  const state = useLoad(loader);
+  const { busy, error, run } = useAction();
+  return (
+    <Dialog title={`Delete ${fullName(patient)}?`} onClose={onClose}>
+      <Loaded {...state}>
+        {(all) => {
+          const next = upcoming(all);
+          return (
+            <>
+              {next.length > 0 && (
+                <ErrorNote>
+                  Warning: this patient has {plural(next.length, "upcoming appointment")}. The next is with
+                  Dr. {fullName(next[0].doctor)} on {dateAndTime(next[0].appointmentTime)}. If you delete
+                  the patient, {next.length === 1 ? "it" : "all of them"} will be marked as cancelled.
+                </ErrorNote>
+              )}
+              <p>
+                This permanently deletes the patient record and login for {patient.email}. No appointments,
+                prescriptions or payments are deleted.
+              </p>
+              <ErrorNote>{error}</ErrorNote>
+              <div className="actions">
+                <button
+                  className="button danger"
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      await api.removePatient(patient.id);
+                      onDeleted();
+                    })
+                  }
+                >
+                  {next.length > 0 ? "Delete anyway" : "Delete patient"}
+                </button>
+                <button className="button" onClick={onClose}>
+                  Keep patient
+                </button>
+              </div>
+            </>
+          );
+        }}
+      </Loaded>
+    </Dialog>
   );
 }
 
@@ -208,6 +268,7 @@ export function Patients() {
                             Appointments
                           </button>
                           <button onClick={() => setOpen({ kind: "edit", person: p })}>Edit</button>
+                          <button onClick={() => setOpen({ kind: "remove", person: p })}>Delete</button>
                         </div>
                       </>
                     )}
@@ -247,6 +308,13 @@ export function Patients() {
         <HistoryDialog
           name={fullName(open.person)}
           load={() => api.patientAppointments(open.person.id)}
+          onClose={close}
+        />
+      )}
+      {open?.kind === "remove" && (
+        <DeletePatientDialog
+          patient={open.person}
+          onDeleted={() => changed("Patient deleted")}
           onClose={close}
         />
       )}

@@ -5,6 +5,8 @@ import type {
   Bill,
   ChatMessage,
   Checkout,
+  DataFile,
+  DataResult,
   Doctor,
   DocumentAnalysis,
   Evals,
@@ -17,6 +19,7 @@ import type {
   Prescription,
   Proposal,
   Sale,
+  SampleFormat,
   User,
 } from "./types";
 
@@ -94,6 +97,28 @@ async function send(method: string, path: string, body?: unknown): Promise<unkno
     onSignedOut();
   }
   throw new ApiError(response.status, errorText(data, response.status));
+}
+
+/** Saves a file from the server. A plain link cannot, because it would not send the token. */
+async function download(path: string, fileName: string) {
+  let response: Response;
+  let file: Blob;
+  try {
+    response = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${token}` } });
+    file = await response.blob();
+  } catch {
+    throw new ApiError(0, UNREACHABLE);
+  }
+  if (!response.ok) {
+    if (response.status === 401) onSignedOut();
+    throw new ApiError(response.status, "The file could not be downloaded. Try again.");
+  }
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 /** For endpoints that answer in JSON. */
@@ -236,6 +261,7 @@ export const api = {
   },
   updatePatient: (id: string, input: PatientInput) =>
     unwrap<Patient>("PATCH", `/v1/patient/${id}`, input),
+  removePatient: (id: string) => request<unknown>("DELETE", `/v1/patient/${id}`),
 
   allAppointments: () => appointments("all"),
   doctorAppointments: (id: string) => appointments(`doctor/${id}`),
@@ -316,6 +342,17 @@ export const api = {
   addEval: (input: EvalInput) => unwrap<unknown>("POST", "/v1/rag/evals/cases", input),
   deleteEval: (id: string) => unwrap<null>("DELETE", `/v1/rag/evals/cases/${id}`),
   runEvals: () => unwrap<null>("POST", "/v1/rag/evals/run"),
+
+  dataFiles: () => unwrap<DataFile[]>("GET", "/v1/data/files"),
+  loadData(files: File[]) {
+    const form = new FormData();
+    files.forEach((file) => form.append("files", file));
+    return unwrap<DataResult[]>("POST", "/v1/data/files", form);
+  },
+  downloadSample: (name: string, format: SampleFormat) =>
+    download(`/v1/data/samples/${name}?format=${format.id}`, `${name}.${format.extension}`),
+  downloadSamples: (format: SampleFormat) =>
+    download(`/v1/data/samples?format=${format.id}`, "sample-data.zip"),
 
   bills: () => unwrap<Bill[]>("GET", "/v1/payments"),
   createBill: (

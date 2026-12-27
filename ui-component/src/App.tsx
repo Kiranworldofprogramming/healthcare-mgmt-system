@@ -4,6 +4,7 @@ import Layout from "./Layout";
 import Appointments from "./pages/Appointments";
 import Assistant from "./pages/Assistant";
 import Book from "./pages/Book";
+import Data from "./pages/Data";
 import Doctors from "./pages/Doctors";
 import Guide from "./pages/Guide";
 import Landing from "./pages/Landing";
@@ -57,6 +58,7 @@ export default function App() {
           <>
             <Route path="/doctors" element={<Doctors />} />
             <Route path="/patients" element={<Patients />} />
+            <Route path="/data" element={<Data />} />
             <Route path="/payments" element={<Payments />} />
           </>
         )}

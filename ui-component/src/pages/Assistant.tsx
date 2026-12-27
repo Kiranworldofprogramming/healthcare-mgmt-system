@@ -21,9 +21,14 @@ const examples: Record<User["role"], string[]> = {
     "Which doctors are taking appointments?",
     "Add a new doctor",
     "Book an appointment for a patient",
+    "How much did patients pay this month?",
     "Which medicines with paracetamol are in stock?",
   ],
-  ROLE_DOCTOR: ["What appointments do I have coming up?", "Which doctors treat heart conditions?"],
+  ROLE_DOCTOR: [
+    "What appointments do I have coming up?",
+    "Which doctors treat heart conditions?",
+    "What does the label of warfarin say about aspirin?",
+  ],
   ROLE_PATIENT: [
     "Which doctor should I see for a skin rash?",
     "Book an appointment for me",

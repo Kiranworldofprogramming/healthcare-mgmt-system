@@ -179,6 +179,33 @@ export interface Sale {
   billed: boolean | null;
 }
 
+/** A file format that data-service can read and write. */
+export interface SampleFormat {
+  id: string;
+  label: string;
+  extension: string;
+}
+
+/** A kind of file that data-service can load. */
+export interface DataFile {
+  name: string;
+  about: string;
+  columns: { name: string; required: boolean; help: string }[];
+}
+
+export interface DataResult {
+  /** With the name of the table, if the file has several. */
+  fileName: string;
+  /** Null if the file could not be recognised. */
+  kind: string | null;
+  /** Files after one that failed are not tried. */
+  outcome: "LOADED" | "FAILED" | "NOT_TRIED";
+  added: number;
+  /** Records that were already there. */
+  skipped: number;
+  problems: string[];
+}
+
 /** The result of one eval. */
 export interface Check {
   name: string;
