@@ -7,6 +7,7 @@ import com.hcms.fs.ms.payment.PaymentStore;
 import com.hcms.fs.ms.payment.gateway.DemoGateway;
 import com.hcms.fs.ms.payment.gateway.OnlineGateway;
 import com.hcms.fs.ms.payment.gateway.RazorpayGateway;
+import java.time.ZoneId;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,7 +37,8 @@ public class PaymentConfig {
 
     @Bean
     public PaymentService paymentService(
-            PaymentStore store, AppointmentClient appointments, OnlineGateway gateway) {
-        return new PaymentService(store, appointments, gateway);
+            PaymentStore store, AppointmentClient appointments, OnlineGateway gateway,
+            @Value("${clinic.timezone}") String timezone) {
+        return new PaymentService(store, appointments, gateway, ZoneId.of(timezone));
     }
 }

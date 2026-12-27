@@ -1,0 +1,17 @@
+username,email,role,password
+dr.asha.menon,dr.asha.menon@example.com,DOCTOR,Demo#2026
+dr.rohan.kulkarni,dr.rohan.kulkarni@example.com,DOCTOR,Demo#2026
+dr.farah.siddiqui,dr.farah.siddiqui@example.com,DOCTOR,Demo#2026
+dr.vikram.rathore,dr.vikram.rathore@example.com,DOCTOR,Demo#2026
+dr.leela.krishnan,dr.leela.krishnan@example.com,DOCTOR,Demo#2026
+dr.sanjay.bose,dr.sanjay.bose@example.com,DOCTOR,Demo#2026
+aarav.sharma,aarav.sharma@example.com,PATIENT,Demo#2026
+diya.nair,diya.nair@example.com,PATIENT,Demo#2026
+kabir.singh,kabir.singh@example.com,PATIENT,Demo#2026
+ananya.iyer,ananya.iyer@example.com,PATIENT,Demo#2026
+vivaan.gupta,vivaan.gupta@example.com,PATIENT,Demo#2026
+saanvi.rao,saanvi.rao@example.com,PATIENT,Demo#2026
+arjun.desai,arjun.desai@example.com,PATIENT,Demo#2026
+isha.kapoor,isha.kapoor@example.com,PATIENT,Demo#2026
+reyansh.mehta,reyansh.mehta@example.com,PATIENT,Demo#2026
+myra.pillai,myra.pillai@example.com,PATIENT,Demo#2026

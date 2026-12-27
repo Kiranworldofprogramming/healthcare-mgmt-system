@@ -1,0 +1,13 @@
+firstName,lastName,email,phone,speciality,yearsOfExperience,status
+Asha,Menon,dr.asha.menon@example.com,+91 00000 10001,Cardiology,18,AVAILABLE
+Rohan,Kulkarni,dr.rohan.kulkarni@example.com,+91 00000 10002,General Medicine,9,AVAILABLE
+Farah,Siddiqui,dr.farah.siddiqui@example.com,+91 00000 10003,Paediatrics,12,AVAILABLE
+Vikram,Rathore,dr.vikram.rathore@example.com,+91 00000 10004,Orthopaedics,15,AVAILABLE
+Leela,Krishnan,dr.leela.krishnan@example.com,+91 00000 10005,Dermatology,7,AVAILABLE
+Sanjay,Bose,dr.sanjay.bose@example.com,+91 00000 10006,Neurology,21,AVAILABLE
+Meera,Joshi,dr.meera.joshi@example.com,+91 00000 10007,Gynaecology,14,AVAILABLE
+Imran,Qureshi,dr.imran.qureshi@example.com,+91 00000 10008,ENT,10,AVAILABLE
+Kavita,Reddy,dr.kavita.reddy@example.com,+91 00000 10009,Endocrinology,11,AVAILABLE
+Daniel,Dsouza,dr.daniel.dsouza@example.com,+91 00000 10010,Pulmonology,13,AVAILABLE
+Nisha,Patnaik,dr.nisha.patnaik@example.com,+91 00000 10011,Psychiatry,8,NOT_AVAILABLE
+Harish,Chandra,dr.harish.chandra@example.com,+91 00000 10012,General Surgery,30,DISABLED

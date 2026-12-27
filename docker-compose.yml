@@ -187,11 +187,48 @@ services:
         container_name: ai-service
         networks:
             - app-network
+            - drug-info
         environment:
             - JWT_SECRET=${JWT_SECRET}
             - AI_MODEL=${AI_MODEL:-}
             - AI_API_KEY=${AI_API_KEY:-}
             - AI_BASE_URL=${AI_BASE_URL:-}
+        restart: always
+
+    # Loads demo data from files that an admin uploads. It writes to the database itself, because the other
+    # services cannot add past records, and would send an email for each appointment.
+    data-service:
+        build:
+            context: ./data-service
+        container_name: data-service
+        networks:
+            - app-network
+        depends_on:
+            - mongodb
+        environment:
+            - MONGO_URI=mongodb://root:${MONGO_ROOT_PASSWORD}@mongodb:27017/healthcare?authSource=admin
+            - JWT_SECRET=${JWT_SECRET}
+        restart: always
+
+    # Looks up US drug labels at api.fda.gov for the assistant. It is made by someone else, so it is pinned to
+    # one version, has few rights, and is on its own network, where it cannot reach the database.
+    drug-info-service:
+        image: ghcr.io/cyanheads/openfda-mcp-server:0.12.1@sha256:fce0fcda4e1d8838475ecff461ae77a5a2370668ee107cc4ede41e89fe5f227b
+        container_name: drug-info-service
+        networks:
+            - drug-info
+        environment:
+            - CANVAS_PROVIDER_TYPE=none # Not needed: it stores results for analysis
+            - OPENFDA_API_KEY=${OPENFDA_API_KEY:-}
+        read_only: true
+        tmpfs:
+            - /tmp
+            - /var/log/openfda-mcp-server:mode=1777
+        cap_drop:
+            - ALL
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 512m
         restart: always
 
     # The hospital guide. It uses OpenAI, which is billed, so it only starts with:
@@ -266,6 +303,7 @@ services:
 
 networks:
     app-network:
+    drug-info:
 
 volumes:
     rag-db:

@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: data-service
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 8MB
+
+server:
+  port: 8080
+
+jwt:
+  # The same secret that auth-service signs login tokens with.
+  secret: ${JWT_SECRET}
+
+clinic:
+  # Decides what TODAY and MONTH mean in a file.
+  timezone: ${CLINIC_TIMEZONE:Asia/Kolkata}

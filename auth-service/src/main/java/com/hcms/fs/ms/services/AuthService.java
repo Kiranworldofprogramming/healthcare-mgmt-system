@@ -118,4 +118,12 @@ public class AuthService {
 
         return new MessageResponse("User registered successfully");
     }
+
+    /** Leaves staff logins alone, because a doctor or admin can have a patient record too. */
+    public void deletePatientLogin(String email) {
+        List<User> logins = userRepository.findAllByEmail(email.toLowerCase(Locale.ROOT)).stream()
+                .filter(user -> user.getRoles().stream().allMatch(role -> role.getRole() == UserRole.ROLE_PATIENT))
+                .toList();
+        userRepository.deleteAll(logins);
+    }
 }

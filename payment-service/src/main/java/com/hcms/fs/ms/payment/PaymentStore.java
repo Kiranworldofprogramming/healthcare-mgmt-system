@@ -17,16 +17,22 @@ public interface PaymentStore {
             PaymentMethod method, String gatewayPaymentId, String receivedBy, boolean test, Instant paidAt) {
     }
 
-    /** Returns false if the appointment already has a bill. */
+    /** Returns false if the appointment or sale already has a bill. */
     boolean insert(Payment bill);
 
     Optional<Payment> findById(String id);
+
+    /** The bill of a sale of medicines, unless it was cancelled. */
+    Optional<Payment> findActiveBySaleId(String saleId);
 
     /** Newest first. */
     List<Payment> findAll();
 
     /** Newest first. */
     List<Payment> findByPatientEmail(String email);
+
+    /** Paid bills whose payment arrived from the first time up to, but not including, the second. */
+    List<Payment> findPaidBetween(Instant from, Instant to);
 
     /** Bills of any status whose online checkout was opened after the given time. */
     List<Payment> findCheckedOutSince(Instant since);

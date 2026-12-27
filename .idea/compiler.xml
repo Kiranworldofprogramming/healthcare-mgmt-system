@@ -11,6 +11,7 @@
         <module name="pharmacy-service" />
         <module name="payment-service" />
         <module name="gateway-service" />
+        <module name="data-service" />
         <module name="admin-server" />
         <module name="rag-service" />
         <module name="ai-service" />
@@ -21,6 +22,7 @@
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
         </processorPath>
         <module name="notification-service" />
       </profile>
@@ -29,6 +31,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
         </processorPath>
         <module name="appointment-service" />
@@ -43,6 +46,7 @@
       <module name="ai-service" options="-parameters" />
       <module name="appointment-service" options="-parameters" />
       <module name="auth-service" options="-parameters" />
+      <module name="data-service" options="-parameters" />
       <module name="doctor-service" options="-parameters" />
       <module name="gateway-service" options="-parameters" />
       <module name="notification-service" options="-parameters" />

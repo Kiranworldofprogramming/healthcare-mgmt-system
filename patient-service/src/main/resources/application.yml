@@ -30,5 +30,9 @@ management:
       enable:
         include: health
 
+services:
+  auth: ${AUTH_SERVICE_URL:http://auth-service:8080}
+  appointment: ${APPOINTMENT_SERVICE_URL:http://appointment-service:8080}
+
 server:
   port: ${PATIENT_SERVICE_PORT:8080}

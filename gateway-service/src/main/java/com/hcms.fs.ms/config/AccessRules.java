@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What each role may call on the services that do not check this themselves. The payment, pharmacy, ai
- * and rag services have their own rules.
+ * What each role may call on the services that do not check this themselves. The payment, pharmacy, ai,
+ * rag and data services have their own rules.
  */
 @Component
 public class AccessRules {
@@ -30,10 +30,12 @@ public class AccessRules {
             rule(HttpMethod.GET, "/api/v1/patient/all", ADMIN),
             rule(HttpMethod.POST, "/api/v1/patient/**", ADMIN, PATIENT),
             rule(HttpMethod.PATCH, "/api/v1/patient/**", ADMIN, PATIENT),
+            rule(HttpMethod.DELETE, "/api/v1/patient/**", ADMIN),
             rule(HttpMethod.POST, "/api/v1/doctor/**", ADMIN),
             rule(HttpMethod.DELETE, "/api/v1/doctor/**", ADMIN),
             rule(HttpMethod.PUT, "/api/v1/doctor/**", ADMIN, DOCTOR),
             rule(HttpMethod.GET, "/api/v1/appointments/all", ADMIN),
+            rule(HttpMethod.POST, "/api/v1/appointments/patient/**", ADMIN),
             rule(HttpMethod.GET, "/api/v1/appointments/doctor/**", ADMIN, DOCTOR));
 
     public boolean allows(HttpMethod method, PathContainer path, String role, String email) {
@@ -43,8 +45,9 @@ public class AccessRules {
         // Spring answers HEAD with the GET endpoint.
         HttpMethod effective = HttpMethod.HEAD.equals(method) ? HttpMethod.GET : method;
         var byEmail = PATIENT_BY_EMAIL.matchAndExtract(path);
-        if (byEmail != null && !ADMIN.equals(role)) {
-            return byEmail.getUriVariables().get("email").equalsIgnoreCase(email);
+        if (byEmail != null && !ADMIN.equals(role)
+                && !byEmail.getUriVariables().get("email").equalsIgnoreCase(email)) {
+            return false;
         }
         return RULES.stream()
                 .filter(rule -> rule.method().equals(effective) && rule.path().matches(path))

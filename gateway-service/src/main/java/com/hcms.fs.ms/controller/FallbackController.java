@@ -20,7 +20,8 @@ public class FallbackController {
             "payment", "The payment service",
             "pharmacy", "The pharmacy",
             "ai", "The assistant",
-            "rag", "The hospital guide");
+            "rag", "The hospital guide",
+            "data", "Loading data");
 
     // Every method, because a forwarded request keeps its own.
     @RequestMapping("/fallback/{service}")

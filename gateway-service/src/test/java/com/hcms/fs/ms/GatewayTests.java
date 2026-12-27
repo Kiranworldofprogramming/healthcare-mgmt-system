@@ -64,7 +64,7 @@ class GatewayTests {
     @DynamicPropertySource
     static void services(DynamicPropertyRegistry registry) {
         String url = "http://localhost:" + BACKEND.getAddress().getPort();
-        for (String name : new String[] {"auth", "doctor", "patient", "appointment", "payment", "pharmacy", "ai"}) {
+        for (String name : new String[] {"auth", "doctor", "patient", "appointment", "payment", "pharmacy", "ai", "data"}) {
             registry.add("services." + name, () -> url);
         }
         registry.add("services.rag", () -> "http://localhost:1");
@@ -96,7 +96,7 @@ class GatewayTests {
     }
 
     @ParameterizedTest
-    @CsvSource({"doctor/all", "patient/all", "appointments/all", "payments", "pharmacy/sales", "ai/chat", "rag/ask"})
+    @CsvSource({"doctor/all", "patient/all", "appointments/all", "payments", "pharmacy/sales", "ai/chat", "rag/ask", "data/files"})
     void otherServicesNeedOne(String path) {
         call("GET", "/api/v1/" + path, null).expectStatus().isUnauthorized();
     }
@@ -123,6 +123,12 @@ class GatewayTests {
         "ADMIN,   GET,    patient/email/other@example.com,   200",
         "PATIENT, POST,   patient/,                          200",
         "DOCTOR,  POST,   patient/,                          403",
+        "ADMIN,   DELETE, patient/1,                         200",
+        "ADMIN,   DELETE, patient/email/other@example.com,   200",
+        "PATIENT, DELETE, patient/1,                         403",
+        "DOCTOR,  DELETE, patient/1,                         403",
+        "PATIENT, DELETE, patient/email/me@example.com,      403",
+        "DOCTOR,  DELETE, patient/email/other@example.com,   403",
         "PATIENT, GET,    doctor/all,                        200",
         "PATIENT, POST,   doctor,                            403",
         "ADMIN,   POST,   doctor,                            200",
@@ -132,6 +138,10 @@ class GatewayTests {
         "PATIENT, GET,    appointments/doctor/1,             403",
         "PATIENT, GET,    appointments/patient/1,            200",
         "PATIENT, PUT,    appointments,                      200",
+        "PATIENT, POST,   appointments/create,               200",
+        "ADMIN,   POST,   appointments/patient/1/cancel-upcoming, 200",
+        "PATIENT, POST,   appointments/patient/1/cancel-upcoming, 403",
+        "DOCTOR,  POST,   appointments/patient/1/cancel-upcoming, 403",
     })
     void checksRoles(String role, String method, String path, int status) {
         call(method, "/api/v1/" + path, token("ROLE_" + role, 60_000)).expectStatus().isEqualTo(status);

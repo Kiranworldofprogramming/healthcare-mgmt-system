@@ -1,0 +1,26 @@
+name,genericName,strength,form,packSize,manufacturer,prescriptionOnly,reorderLevel,active
+Demomol,Paracetamol,500 mg,TABLET,10,Sample Pharma,no,100,yes
+Fevasample,Paracetamol,500 mg,TABLET,15,Example Labs,no,100,yes
+Demomol Kid,Paracetamol,120 mg/5 ml,SYRUP,1,Sample Pharma,no,10,yes
+Ibudemo,Ibuprofen,400 mg,TABLET,10,Example Labs,no,60,yes
+Cetidemo,Cetirizine,10 mg,TABLET,10,Sample Pharma,no,50,yes
+Amoxidemo,Amoxicillin,500 mg,CAPSULE,10,Testwell Remedies,yes,60,yes
+Azidemo,Azithromycin,500 mg,TABLET,3,Testwell Remedies,yes,15,yes
+Amlodemo,Amlodipine,5 mg,TABLET,15,Example Labs,yes,90,yes
+Telmidemo,Telmisartan,40 mg,TABLET,15,Sample Pharma,yes,90,yes
+Atorvademo,Atorvastatin,10 mg,TABLET,15,Testwell Remedies,yes,90,yes
+Metfodemo,Metformin,500 mg,TABLET,20,Example Labs,yes,120,yes
+Glimidemo,Glimepiride,1 mg,TABLET,15,Sample Pharma,yes,60,yes
+Levodemo,Levothyroxine,50 mcg,TABLET,100,Testwell Remedies,yes,100,yes
+Pantodemo,Pantoprazole,40 mg,TABLET,15,Example Labs,yes,60,yes
+Montedemo,Montelukast,10 mg,TABLET,10,Sample Pharma,yes,40,yes
+Salbudemo,Salbutamol,100 mcg,INHALER,1,Testwell Remedies,yes,5,yes
+Budesample,Budesonide,200 mcg,INHALER,1,Example Labs,yes,5,yes
+Clotridemo,Clotrimazole,1%,CREAM,1,Sample Pharma,no,10,yes
+Mometademo,Mometasone,0.1%,CREAM,1,Testwell Remedies,yes,8,yes
+Ciprodemo,Ciprofloxacin,0.3%,DROPS,1,Example Labs,yes,10,yes
+Sumademo,Sumatriptan,50 mg,TABLET,4,Sample Pharma,yes,12,yes
+Folidemo,Folic acid,5 mg,TABLET,30,Example Labs,no,60,yes
+Calcidemo,Calcium carbonate and vitamin D3,500 mg,TABLET,15,Testwell Remedies,no,60,yes
+Rehydemo,Oral rehydration salts,21 g,OTHER,1,Sample Pharma,no,30,yes
+Oldosample,Ranitidine,150 mg,TABLET,30,Example Labs,yes,0,no

@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -32,6 +33,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -129,5 +131,36 @@ class AuthTests {
         signUp("patient", null).andExpect(status().isBadRequest());
         verify(users, never()).save(any());
         signUp("patient", "Bearer " + adminToken()).andExpect(status().isOk());
+    }
+
+    private static User userWith(UserRole role) {
+        User user = new User("someone", "jane@example.com", "hash");
+        user.setRoles(Set.of(new Role(role)));
+        return user;
+    }
+
+    @Test
+    void adminsCanDeletePatientLoginsButNotStaffLogins() throws Exception {
+        User patient = userWith(UserRole.ROLE_PATIENT);
+        when(users.findAllByEmail("jane@example.com"))
+                .thenReturn(List.of(patient, userWith(UserRole.ROLE_DOCTOR), userWith(UserRole.ROLE_ADMIN)));
+        mvc.perform(delete("/api/auth/patient-login/Jane@Example.com")
+                .header("Authorization", "Bearer " + adminToken())).andExpect(status().isOk());
+        verify(users).deleteAll(List.of(patient));
+    }
+
+    @Test
+    void othersCannotDeleteLogins() throws Exception {
+        mvc.perform(delete("/api/auth/patient-login/jane@example.com")).andExpect(status().isUnauthorized());
+        User patient = new User("jane", "jane@example.com", passwords.encode("Secret#1"));
+        patient.setRoles(Set.of(new Role(UserRole.ROLE_PATIENT)));
+        when(users.findByUsername("jane")).thenReturn(Optional.of(patient));
+        String token = JsonPath.read(mvc.perform(post("/api/auth/signin").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"username": "jane", "password": "Secret#1"}"""))
+                .andReturn().getResponse().getContentAsString(), "$.token");
+        mvc.perform(delete("/api/auth/patient-login/jane@example.com").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+        verify(users, never()).deleteAll(any());
     }
 }

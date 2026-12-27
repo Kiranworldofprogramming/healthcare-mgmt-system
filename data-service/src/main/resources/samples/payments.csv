@@ -1,0 +1,51 @@
+appointmentRef,description,amount,status,method,paidAt
+A001,ENT consultation,700,PAID,CASH,TODAY-74 17:00
+A002,Endocrinology consultation,1000,PAID,CARD,TODAY-71 13:00
+A003,General Medicine consultation,500,PAID,UPI,TODAY-70 10:30
+A004,ENT consultation,700,PAID,CASH,TODAY-69 13:00
+A005,Paediatrics consultation,600,PAID,CASH,TODAY-67 10:00
+A006,Dermatology consultation,800,CANCELLED,,
+A008,Gynaecology consultation,900,PAID,UPI,TODAY-67 18:00
+A009,Orthopaedics consultation,900,PAID,CASH,TODAY-65 16:00
+A010,Cardiology consultation,1200,PAID,CARD,TODAY-64 14:30
+A011,Dermatology consultation,800,PAID,CARD,TODAY-62 16:00
+A012,Paediatrics consultation,600,PAID,CASH,TODAY-60 12:30
+A013,Neurology consultation,1300,PAID,CASH,TODAY-60 14:30
+A015,Endocrinology consultation,1000,PAID,CASH,TODAY-60 18:00
+A016,Gynaecology consultation,900,PAID,CARD,TODAY-59 12:00
+A017,ENT consultation,700,PAID,CASH,TODAY-59 12:00
+A018,Gynaecology consultation,900,PAID,CASH,TODAY-56 13:00
+A019,Orthopaedics consultation,900,PAID,CARD,TODAY-55 17:00
+A020,General Medicine consultation,500,PAID,CASH,TODAY-50 10:00
+A021,Cardiology consultation,1200,PAID,CASH,TODAY-50 15:00
+A022,Gynaecology consultation,900,PAID,UPI,TODAY-48 16:00
+A023,Dermatology consultation,800,PAID,CASH,TODAY-47 12:00
+A024,Neurology consultation,1300,PAID,CASH,TODAY-45 13:00
+A025,Pulmonology consultation,900,PAID,UPI,TODAY-42 12:00
+A026,ENT consultation,700,PAID,UPI,TODAY-42 16:00
+A027,Paediatrics consultation,600,PAID,UPI,TODAY-42 18:00
+A028,General Medicine consultation,500,PAID,UPI,TODAY-37 17:00
+A030,General Medicine consultation,500,PAID,CASH,TODAY-33 18:00
+A031,Endocrinology consultation,1000,PAID,CARD,TODAY-32 15:30
+A032,Dermatology consultation,800,PAID,UPI,TODAY-31 11:30
+A034,Orthopaedics consultation,900,PAID,CASH,TODAY-30 17:00
+A035,Dermatology consultation,800,PAID,CARD,TODAY-28 16:00
+A036,Endocrinology consultation,1000,PAID,CARD,TODAY-28 16:30
+A037,Cardiology consultation,1200,PAID,CARD,TODAY-26 18:00
+A038,Neurology consultation,1300,PAID,CARD,TODAY-24 10:00
+A039,Cardiology consultation,1200,PAID,CASH,TODAY-21 17:00
+A040,Orthopaedics consultation,900,PAID,CASH,TODAY-14 13:00
+A041,Pulmonology consultation,900,PAID,CASH,TODAY-13 09:30
+A042,Orthopaedics consultation,900,PAID,CASH,TODAY-13 09:30
+A043,Pulmonology consultation,900,PAID,CASH,TODAY-13 10:00
+A044,Paediatrics consultation,600,PAID,UPI,TODAY-13 17:30
+A045,ENT consultation,700,PAID,CARD,TODAY-13 17:30
+A046,Neurology consultation,1300,PENDING,,
+A047,Endocrinology consultation,1000,PAID,CASH,TODAY-11 15:00
+A048,Neurology consultation,1300,PENDING,,
+A049,Gynaecology consultation,900,PAID,CARD,TODAY-6 16:30
+A050,Pulmonology consultation,900,PENDING,,
+A051,General Medicine consultation,500,PENDING,,
+A052,ENT consultation,700,PENDING,,
+A053,Cardiology consultation,1200,PENDING,,
+A055,Orthopaedics consultation,900,PENDING,,

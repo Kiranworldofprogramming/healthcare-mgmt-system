@@ -29,7 +29,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/actuator/health").permitAll()
-                        .requestMatchers("/api/v1/payments/*/cash", "/api/v1/payments/*/cancel")
+                        .requestMatchers("/api/v1/payments/*/cash", "/api/v1/payments/*/cancel",
+                                "/api/v1/payments/summary", "/api/v1/payments/medicines/**")
                         .hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/v1/payments/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_PATIENT")
                         .anyRequest().denyAll())

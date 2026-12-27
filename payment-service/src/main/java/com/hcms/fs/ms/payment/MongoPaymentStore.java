@@ -30,8 +30,10 @@ public class MongoPaymentStore implements PaymentStore {
         this.mongo = mongo;
         var indexes = mongo.indexOps(Payment.class);
         indexes.createIndex(new Index("activeAppointmentId", Sort.Direction.ASC).unique().sparse());
+        indexes.createIndex(new Index("activeSaleId", Sort.Direction.ASC).unique().sparse());
         indexes.createIndex(new Index("patientEmail", Sort.Direction.ASC));
         indexes.createIndex(new Index("checkoutStartedAt", Sort.Direction.ASC).sparse());
+        indexes.createIndex(new Index("paidAt", Sort.Direction.ASC).sparse());
     }
 
     @Override
@@ -50,6 +52,11 @@ public class MongoPaymentStore implements PaymentStore {
     }
 
     @Override
+    public Optional<Payment> findActiveBySaleId(String saleId) {
+        return Optional.ofNullable(mongo.findOne(query(where("activeSaleId").is(saleId)), Payment.class));
+    }
+
+    @Override
     public List<Payment> findAll() {
         return mongo.find(new Query().with(NEWEST_FIRST), Payment.class);
     }
@@ -57,6 +64,12 @@ public class MongoPaymentStore implements PaymentStore {
     @Override
     public List<Payment> findByPatientEmail(String email) {
         return mongo.find(query(where("patientEmail").is(email)).with(NEWEST_FIRST), Payment.class);
+    }
+
+    @Override
+    public List<Payment> findPaidBetween(Instant from, Instant to) {
+        return mongo.find(
+                query(where("status").is(PaymentStatus.PAID).and("paidAt").gte(from).lt(to)), Payment.class);
     }
 
     @Override
@@ -91,7 +104,8 @@ public class MongoPaymentStore implements PaymentStore {
     @Override
     public Optional<Payment> cancel(String id) {
         return update(pending(id),
-                new Update().set("status", PaymentStatus.CANCELLED).unset("activeAppointmentId"));
+                new Update().set("status", PaymentStatus.CANCELLED)
+                        .unset("activeAppointmentId").unset("activeSaleId"));
     }
 
     @Override

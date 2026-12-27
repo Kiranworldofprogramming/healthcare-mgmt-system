@@ -1,0 +1,73 @@
+ref,patientEmail,doctorEmail,time,status,notes,doctorComments
+A001,maria.fernandes@example.com,dr.imran.qureshi@example.com,TODAY-74 16:30,COMPLETED,Ear pain and discharge,Outer ear infection. Keep the ear dry.
+A002,tenzin.dorje@example.com,dr.kavita.reddy@example.com,TODAY-71 12:30,COMPLETED,Thyroid follow-up,TSH is normal. Same dose for now.
+A003,aditya.verma@example.com,dr.rohan.kulkarni@example.com,TODAY-70 10:00,COMPLETED,Sore throat and cough,Throat infection. Finish the full course.
+A004,kiara.bhatt@example.com,dr.imran.qureshi@example.com,TODAY-69 12:30,COMPLETED,Ear pain and discharge,Outer ear infection. Keep the ear dry.
+A005,manav.arora@example.com,dr.farah.siddiqui@example.com,TODAY-67 09:30,COMPLETED,Child has fever since yesterday,No sign of infection. Return if the fever lasts over 3 days.
+A006,kiara.bhatt@example.com,dr.leela.krishnan@example.com,TODAY-67 16:30,COMPLETED,Itchy rash on the arm,Fungal infection. Keep the area dry.
+A007,nikhil.jain@example.com,dr.asha.menon@example.com,TODAY-67 17:30,REJECTED,High blood pressure check,The doctor is away. Please book another day.
+A008,navya.shetty@example.com,dr.meera.joshi@example.com,TODAY-67 17:30,COMPLETED,Planning a pregnancy,All tests are normal.
+A009,maria.fernandes@example.com,dr.vikram.rathore@example.com,TODAY-65 15:30,COMPLETED,Knee pain when walking,Early arthritis. Start the exercises shown today.
+A010,kabir.singh@example.com,dr.asha.menon@example.com,TODAY-64 14:00,COMPLETED,High blood pressure check,Blood pressure is better. Keep salt low.
+A011,riya.banerjee@example.com,dr.leela.krishnan@example.com,TODAY-62 15:30,COMPLETED,Dry red patches on the hands,Contact dermatitis. Wear gloves when cleaning.
+A012,vivaan.gupta@example.com,dr.farah.siddiqui@example.com,TODAY-60 12:00,COMPLETED,Loose motions since morning,Mild dehydration. Continue normal food.
+A013,dhruv.saxena@example.com,dr.sanjay.bose@example.com,TODAY-60 14:00,COMPLETED,Migraine twice a week,Keep a headache diary until the next visit.
+A014,manav.arora@example.com,dr.farah.siddiqui@example.com,TODAY-60 16:30,REJECTED,Loose motions since morning,The doctor is away. Please book another day.
+A015,tenzin.dorje@example.com,dr.kavita.reddy@example.com,TODAY-60 17:30,COMPLETED,Diabetes review,HbA1c is 7.1. Walk for 30 minutes daily.
+A016,ananya.iyer@example.com,dr.meera.joshi@example.com,TODAY-59 11:30,COMPLETED,Planning a pregnancy,All tests are normal.
+A017,riya.banerjee@example.com,dr.imran.qureshi@example.com,TODAY-59 11:30,COMPLETED,Ear pain and discharge,Outer ear infection. Keep the ear dry.
+A018,riya.banerjee@example.com,dr.meera.joshi@example.com,TODAY-56 12:30,COMPLETED,Planning a pregnancy,All tests are normal.
+A019,sneha.mishra@example.com,dr.vikram.rathore@example.com,TODAY-55 16:30,COMPLETED,Lower back pain after lifting,Muscle strain. Avoid lifting for two weeks.
+A020,tenzin.dorje@example.com,dr.rohan.kulkarni@example.com,TODAY-50 09:30,COMPLETED,Sore throat and cough,Throat infection. Finish the full course.
+A021,usha.rani@example.com,dr.asha.menon@example.com,TODAY-50 14:30,COMPLETED,Chest discomfort when climbing stairs,ECG was normal. Repeat lipid profile in 6 weeks.
+A022,pooja.sahu@example.com,dr.meera.joshi@example.com,TODAY-48 15:30,COMPLETED,Planning a pregnancy,All tests are normal.
+A023,pooja.sahu@example.com,dr.leela.krishnan@example.com,TODAY-47 11:30,COMPLETED,Itchy rash on the arm,Fungal infection. Keep the area dry.
+A024,lakshmi.naidu@example.com,dr.sanjay.bose@example.com,TODAY-45 12:30,COMPLETED,Migraine twice a week,Keep a headache diary until the next visit.
+A025,riya.banerjee@example.com,dr.daniel.dsouza@example.com,TODAY-42 11:30,COMPLETED,Wheezing at night,Mild asthma. Inhaler technique was checked.
+A026,sneha.mishra@example.com,dr.imran.qureshi@example.com,TODAY-42 15:30,COMPLETED,Ear pain and discharge,Outer ear infection. Keep the ear dry.
+A027,vivaan.gupta@example.com,dr.farah.siddiqui@example.com,TODAY-42 17:30,COMPLETED,Child has fever since yesterday,No sign of infection. Return if the fever lasts over 3 days.
+A028,pooja.sahu@example.com,dr.rohan.kulkarni@example.com,TODAY-37 16:30,COMPLETED,Fever and body ache for two days,Viral fever. Rest and drink plenty of fluids.
+A029,usha.rani@example.com,dr.rohan.kulkarni@example.com,TODAY-34 09:00,REJECTED,Sore throat and cough,The doctor is away. Please book another day.
+A030,lakshmi.naidu@example.com,dr.rohan.kulkarni@example.com,TODAY-33 17:30,COMPLETED,Sore throat and cough,Throat infection. Finish the full course.
+A031,om.prakash@example.com,dr.kavita.reddy@example.com,TODAY-32 15:00,COMPLETED,Thyroid follow-up,TSH is normal. Same dose for now.
+A032,rahul.tiwari@example.com,dr.leela.krishnan@example.com,TODAY-31 11:00,COMPLETED,Itchy rash on the arm,Fungal infection. Keep the area dry.
+A033,reyansh.mehta@example.com,dr.daniel.dsouza@example.com,TODAY-30 16:30,REJECTED,Wheezing at night,The doctor is away. Please book another day.
+A034,sameer.ghosh@example.com,dr.vikram.rathore@example.com,TODAY-30 16:30,COMPLETED,Lower back pain after lifting,Muscle strain. Avoid lifting for two weeks.
+A035,bhavna.shah@example.com,dr.leela.krishnan@example.com,TODAY-28 15:30,COMPLETED,Dry red patches on the hands,Contact dermatitis. Wear gloves when cleaning.
+A036,tara.hegde@example.com,dr.kavita.reddy@example.com,TODAY-28 16:00,COMPLETED,Thyroid follow-up,TSH is normal. Same dose for now.
+A037,lakshmi.naidu@example.com,dr.asha.menon@example.com,TODAY-26 17:30,COMPLETED,Chest discomfort when climbing stairs,ECG was normal. Repeat lipid profile in 6 weeks.
+A038,aarav.sharma@example.com,dr.sanjay.bose@example.com,TODAY-24 09:30,COMPLETED,Migraine twice a week,Keep a headache diary until the next visit.
+A039,aditya.verma@example.com,dr.asha.menon@example.com,TODAY-21 16:30,COMPLETED,High blood pressure check,Blood pressure is better. Keep salt low.
+A040,dhruv.saxena@example.com,dr.vikram.rathore@example.com,TODAY-14 12:30,COMPLETED,Knee pain when walking,Early arthritis. Start the exercises shown today.
+A041,joseph.thomas@example.com,dr.daniel.dsouza@example.com,TODAY-13 09:00,COMPLETED,Wheezing at night,Mild asthma. Inhaler technique was checked.
+A042,rekha.pandey@example.com,dr.vikram.rathore@example.com,TODAY-13 09:00,COMPLETED,Lower back pain after lifting,Muscle strain. Avoid lifting for two weeks.
+A043,om.prakash@example.com,dr.daniel.dsouza@example.com,TODAY-13 09:30,COMPLETED,Wheezing at night,Mild asthma. Inhaler technique was checked.
+A044,myra.pillai@example.com,dr.farah.siddiqui@example.com,TODAY-13 17:00,COMPLETED,Loose motions since morning,Mild dehydration. Continue normal food.
+A045,reyansh.mehta@example.com,dr.imran.qureshi@example.com,TODAY-13 17:00,COMPLETED,Ear pain and discharge,Outer ear infection. Keep the ear dry.
+A046,sameer.ghosh@example.com,dr.sanjay.bose@example.com,TODAY-11 12:30,COMPLETED,Migraine twice a week,Keep a headache diary until the next visit.
+A047,usha.rani@example.com,dr.kavita.reddy@example.com,TODAY-11 14:30,COMPLETED,Diabetes review,HbA1c is 7.1. Walk for 30 minutes daily.
+A048,usha.rani@example.com,dr.sanjay.bose@example.com,TODAY-8 15:00,COMPLETED,Migraine twice a week,Keep a headache diary until the next visit.
+A049,riya.banerjee@example.com,dr.meera.joshi@example.com,TODAY-6 16:00,COMPLETED,Planning a pregnancy,All tests are normal.
+A050,joseph.thomas@example.com,dr.daniel.dsouza@example.com,TODAY-5 12:00,COMPLETED,Wheezing at night,Mild asthma. Inhaler technique was checked.
+A051,tara.hegde@example.com,dr.rohan.kulkarni@example.com,TODAY+1 10:00,CONFIRMED,Acidity after meals,
+A052,isha.kapoor@example.com,dr.imran.qureshi@example.com,TODAY+1 11:30,CONFIRMED,Ear pain and discharge,
+A053,suresh.kumar@example.com,dr.asha.menon@example.com,TODAY+1 17:30,CONFIRMED,Chest discomfort when climbing stairs,
+A054,isha.kapoor@example.com,dr.sanjay.bose@example.com,TODAY+2 10:00,PENDING,Migraine twice a week,
+A055,rahul.tiwari@example.com,dr.vikram.rathore@example.com,TODAY+2 16:30,CONFIRMED,Lower back pain after lifting,
+A056,lakshmi.naidu@example.com,dr.sanjay.bose@example.com,TODAY+2 16:30,CONFIRMED,Migraine twice a week,
+A057,vivaan.gupta@example.com,dr.farah.siddiqui@example.com,TODAY+3 15:00,CONFIRMED,Loose motions since morning,
+A058,diya.nair@example.com,dr.meera.joshi@example.com,TODAY+3 15:30,CONFIRMED,Planning a pregnancy,
+A059,sneha.mishra@example.com,dr.leela.krishnan@example.com,TODAY+3 16:30,CONFIRMED,Dry red patches on the hands,
+A060,riya.banerjee@example.com,dr.meera.joshi@example.com,TODAY+5 11:00,PENDING,Planning a pregnancy,
+A061,yusuf.ali@example.com,dr.rohan.kulkarni@example.com,TODAY+6 15:30,REJECTED,Fever and body ache for two days,The doctor is away. Please book another day.
+A062,anjali.patil@example.com,dr.daniel.dsouza@example.com,TODAY+7 09:30,PENDING,Wheezing at night,
+A063,joseph.thomas@example.com,dr.asha.menon@example.com,TODAY+7 09:30,REJECTED,Chest discomfort when climbing stairs,The doctor is away. Please book another day.
+A064,krishna.das@example.com,dr.kavita.reddy@example.com,TODAY+8 17:00,CONFIRMED,Diabetes review,
+A065,myra.pillai@example.com,dr.farah.siddiqui@example.com,TODAY+12 09:00,PENDING,Child has fever since yesterday,
+A066,sameer.ghosh@example.com,dr.daniel.dsouza@example.com,TODAY+15 11:00,PENDING,Wheezing at night,
+A067,arjun.desai@example.com,dr.vikram.rathore@example.com,TODAY+17 11:00,PENDING,Knee pain when walking,
+A068,aditya.verma@example.com,dr.rohan.kulkarni@example.com,TODAY+17 11:30,CONFIRMED,Acidity after meals,
+A069,suresh.kumar@example.com,dr.imran.qureshi@example.com,TODAY+17 14:30,CONFIRMED,Ear pain and discharge,
+A070,neha.chopra@example.com,dr.leela.krishnan@example.com,TODAY+20 14:30,CONFIRMED,Dry red patches on the hands,
+A071,suresh.kumar@example.com,dr.kavita.reddy@example.com,TODAY+21 16:30,PENDING,Thyroid follow-up,
+A072,om.prakash@example.com,dr.asha.menon@example.com,TODAY+21 17:30,PENDING,High blood pressure check,

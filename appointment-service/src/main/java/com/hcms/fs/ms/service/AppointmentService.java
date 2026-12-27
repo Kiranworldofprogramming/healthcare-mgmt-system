@@ -26,6 +26,9 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -54,6 +57,9 @@ public class AppointmentService {
 
     @Value("${spring.kafka.topic.name}")
     private String topicName;
+
+    @Value("${clinic.timezone}")
+    private ZoneId timezone;
 
     private static final Logger logger = LoggerFactory.getLogger(AppointmentService.class);
 
@@ -157,6 +163,27 @@ public class AppointmentService {
         } catch (Exception e) {
             throw new ResourceNotFoundException("Error updating appointment: " + e.getMessage());
         }
+    }
+
+    /** Cancels the patient's pending and confirmed appointments that have not started. */
+    public int cancelUpcoming(String patientId) throws JsonProcessingException {
+        LocalDateTime now = LocalDateTime.now(timezone);
+        List<Appointment> upcoming = getByPatientId(patientId).stream()
+                .filter(a -> a.getAppointmentTime().isAfter(now))
+                .filter(a -> a.getStatus() == AppointmentStatus.PENDING
+                        || a.getStatus() == AppointmentStatus.CONFIRMED)
+                .toList();
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        List<String> events = new ArrayList<>();
+        for (Appointment appointment : upcoming) {
+            appointment.setStatus(AppointmentStatus.REJECTED);
+            events.add(objectMapper.writeValueAsString(appointment));
+        }
+        appointmentRepo.saveAll(upcoming);
+        // Each send can wait a minute if Kafka is down, and the caller should not wait for the emails.
+        CompletableFuture.runAsync(() -> events.forEach(this::sendEventToKafka));
+        return upcoming.size();
     }
 
     private void sendEventToKafka(String appointmentJson) {

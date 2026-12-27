@@ -30,6 +30,10 @@ management:
       exposure:
         include: "*"
 
+clinic:
+  # Appointment times are saved without a zone. They are in this one.
+  timezone: ${CLINIC_TIMEZONE:Asia/Kolkata}
+
 server:
   port: ${APPOINTMENT_SERVICE_PORT:8080}
 

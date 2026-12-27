@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,11 +27,13 @@ public class HospitalClient {
     private final String doctorUrl;
     private final String patientUrl;
     private final String appointmentUrl;
+    private final String paymentUrl;
 
-    public HospitalClient(String doctorUrl, String patientUrl, String appointmentUrl) {
+    public HospitalClient(String doctorUrl, String patientUrl, String appointmentUrl, String paymentUrl) {
         this.doctorUrl = doctorUrl;
         this.patientUrl = patientUrl;
         this.appointmentUrl = appointmentUrl;
+        this.paymentUrl = paymentUrl;
     }
 
     public List<Doctor> doctors(Caller caller) {
@@ -61,6 +64,15 @@ public class HospitalClient {
         return id.isEmpty()
                 ? List.of()
                 : list(get(appointmentUrl + (isDoctor ? "/doctor/" : "/patient/") + id, caller), Appointment.class);
+    }
+
+    /** Only offered to admins. See AdminTools. */
+    public MonthlyPayments payments(YearMonth month, Caller caller) {
+        JsonNode found = data(paymentUrl + "/summary?month=" + month, caller);
+        if (!found.isObject()) {
+            throw unreachable();
+        }
+        return mapper.convertValue(found, MonthlyPayments.class);
     }
 
     private JsonNode data(String url, Caller caller) {

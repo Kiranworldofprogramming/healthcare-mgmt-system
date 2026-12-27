@@ -125,7 +125,7 @@ class HospitalTools {
         return text == null || text.isBlank() || text.trim().length() > max;
     }
 
-    private LocalDateTime now() {
+    protected LocalDateTime now() {
         return LocalDateTime.now(clinicZone);
     }
 

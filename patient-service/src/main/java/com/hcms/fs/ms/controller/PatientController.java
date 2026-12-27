@@ -8,8 +8,10 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
@@ -87,6 +89,37 @@ public class PatientController {
         } catch (Exception e) {
             logger.error("Error updating patient: " + e.getMessage());
             return ResponseEntity.status(500).body(new GenericResponse<>("Error updating patient"));
+        }
+    }
+
+    /** The gateway lets only admins call the delete endpoints. */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deletePatientById(
+            @PathVariable String id, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        return delete(() -> patientService.deletePatientById(id, authorization));
+    }
+
+    @DeleteMapping("/email/{email}")
+    public ResponseEntity<?> deletePatientByEmail(
+            @PathVariable String email, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        return delete(() -> patientService.deletePatientByEmail(email, authorization));
+    }
+
+    private ResponseEntity<?> delete(Runnable deletion) {
+        try {
+            deletion.run();
+            return ResponseEntity.status(200).body(new GenericResponse<>("Patient deleted successfully"));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(404).body(new GenericResponse<>(e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400).body(new GenericResponse<>("Invalid patient id"));
+        } catch (RestClientException e) {
+            logger.error("Error removing the login or appointments of a patient", e);
+            return ResponseEntity.status(503).body(new GenericResponse<>(
+                    "The patient was not deleted, because their login or appointments could not be removed. Try again."));
+        } catch (Exception e) {
+            logger.error("Error deleting patient", e);
+            return ResponseEntity.status(500).body(new GenericResponse<>("Error deleting patient"));
         }
     }
 

@@ -1,5 +1,6 @@
 package com.hcms.fs.ms.service;
 
+import com.hcms.fs.ms.client.PatientCleanup;
 import com.hcms.fs.ms.exception.ResourceNotFoundException;
 import com.hcms.fs.ms.model.Patient;
 import com.hcms.fs.ms.repository.PatientRepository;
@@ -20,6 +21,9 @@ public class PatientService {
 
     @Autowired
     private PatientRepository patientRepository;
+
+    @Autowired
+    private PatientCleanup cleanup;
 
     public List<Patient> getAllPatients() {
         List<Patient> patientList = patientRepository.findAll();
@@ -82,13 +86,20 @@ public class PatientService {
         return patientRepository.save(patientToUpdate);
     }
 
-    public void deleteDoctorById(String id) throws ResourceNotFoundException {
-        UUID uuid = UUID.fromString(id);
-        if (!patientRepository.existsById(uuid)) {
-            logger.error("Failed to delete patient: Doctor not found with id: {}", id);
-            throw new ResourceNotFoundException("patient not found with id: " + id);
-        }
-        patientRepository.deleteById(uuid);
-        logger.info("Doctor deleted successfully with id: {}", id);
+    public void deletePatientById(String id, String authorization) {
+        delete(patientRepository.findById(UUID.fromString(id)), authorization);
+    }
+
+    public void deletePatientByEmail(String email, String authorization) {
+        delete(patientRepository.findByEmail(email), authorization);
+    }
+
+    /** Deletes the record last, so that if another service fails the admin can simply try again. */
+    private void delete(Optional<Patient> found, String authorization) {
+        Patient patient = found.orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
+        cleanup.deleteLogin(patient.getEmail(), authorization);
+        cleanup.cancelUpcomingAppointments(patient.getId(), authorization);
+        patientRepository.deleteById(patient.getId());
+        logger.info("Patient deleted successfully with id: {}", patient.getId());
     }
 }

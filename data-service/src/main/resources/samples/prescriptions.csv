@@ -1,0 +1,52 @@
+appointmentRef,medicine,directions,days,quantity,substituteAllowed,advice
+A001,Ciprodemo 0.3%,3 drops in the affected ear twice a day,7,1,yes,Outer ear infection. Keep the ear dry.
+A002,Levodemo 50 mcg,1 tablet on an empty stomach,50,50,yes,TSH is normal. Same dose for now.
+A003,Amoxidemo 500 mg,1 capsule three times a day,5,15,yes,Throat infection. Finish the full course.
+A003,Cetidemo 10 mg,1 tablet at night,5,5,no,
+A004,Ciprodemo 0.3%,3 drops in the affected ear twice a day,7,1,yes,Outer ear infection. Keep the ear dry.
+A006,Clotridemo 1%,Apply a thin layer twice a day,14,1,yes,Fungal infection. Keep the area dry.
+A008,Folidemo 5 mg,1 tablet every morning,30,30,yes,All tests are normal.
+A009,Ibudemo 400 mg,1 tablet twice a day after food,5,10,yes,Early arthritis. Start the exercises shown today.
+A009,Calcidemo 500 mg,1 tablet after lunch,30,30,no,
+A010,Amlodemo 5 mg,1 tablet every morning,30,30,yes,Blood pressure is better. Keep salt low.
+A012,Rehydemo 21 g,"1 sachet in 1 litre of water, sip through the day",2,4,yes,Mild dehydration. Continue normal food.
+A013,Sumademo 50 mg,"1 tablet when a migraine starts, no more than 2 a day",30,8,yes,Keep a headache diary until the next visit.
+A015,Metfodemo 500 mg,1 tablet twice a day with food,30,60,yes,HbA1c is 7.1. Walk for 30 minutes daily.
+A015,Glimidemo 1 mg,1 tablet before breakfast,30,30,no,
+A016,Folidemo 5 mg,1 tablet every morning,30,30,yes,All tests are normal.
+A018,Folidemo 5 mg,1 tablet every morning,30,30,yes,All tests are normal.
+A019,Ibudemo 400 mg,1 tablet twice a day after food,5,10,yes,Muscle strain. Avoid lifting for two weeks.
+A020,Amoxidemo 500 mg,1 capsule three times a day,5,15,yes,Throat infection. Finish the full course.
+A020,Cetidemo 10 mg,1 tablet at night,5,5,no,
+A021,Telmidemo 40 mg,1 tablet every morning,30,30,yes,ECG was normal. Repeat lipid profile in 6 weeks.
+A021,Atorvademo 10 mg,1 tablet at night,30,30,no,
+A023,Clotridemo 1%,Apply a thin layer twice a day,14,1,yes,Fungal infection. Keep the area dry.
+A024,Sumademo 50 mg,"1 tablet when a migraine starts, no more than 2 a day",30,8,yes,Keep a headache diary until the next visit.
+A025,Salbudemo 100 mcg,2 puffs when needed,30,1,yes,Mild asthma. Inhaler technique was checked.
+A025,Montedemo 10 mg,1 tablet at night,30,30,no,
+A026,Ciprodemo 0.3%,3 drops in the affected ear twice a day,7,1,yes,Outer ear infection. Keep the ear dry.
+A028,Demomol 500 mg,1 tablet three times a day after food,3,9,yes,Viral fever. Rest and drink plenty of fluids.
+A030,Amoxidemo 500 mg,1 capsule three times a day,5,15,yes,Throat infection. Finish the full course.
+A030,Cetidemo 10 mg,1 tablet at night,5,5,no,
+A031,Levodemo 50 mcg,1 tablet on an empty stomach,50,50,yes,TSH is normal. Same dose for now.
+A032,Clotridemo 1%,Apply a thin layer twice a day,14,1,yes,Fungal infection. Keep the area dry.
+A035,Mometademo 0.1%,Apply a thin layer once a day,7,1,yes,Contact dermatitis. Wear gloves when cleaning.
+A035,Cetidemo 10 mg,1 tablet at night,7,7,no,
+A036,Levodemo 50 mcg,1 tablet on an empty stomach,50,50,yes,TSH is normal. Same dose for now.
+A037,Telmidemo 40 mg,1 tablet every morning,30,30,yes,ECG was normal. Repeat lipid profile in 6 weeks.
+A037,Atorvademo 10 mg,1 tablet at night,30,30,no,
+A038,Sumademo 50 mg,"1 tablet when a migraine starts, no more than 2 a day",30,8,yes,Keep a headache diary until the next visit.
+A040,Ibudemo 400 mg,1 tablet twice a day after food,5,10,yes,Early arthritis. Start the exercises shown today.
+A040,Calcidemo 500 mg,1 tablet after lunch,30,30,no,
+A041,Salbudemo 100 mcg,2 puffs when needed,30,1,yes,Mild asthma. Inhaler technique was checked.
+A041,Montedemo 10 mg,1 tablet at night,30,30,no,
+A042,Ibudemo 400 mg,1 tablet twice a day after food,5,10,yes,Muscle strain. Avoid lifting for two weeks.
+A043,Salbudemo 100 mcg,2 puffs when needed,30,1,yes,Mild asthma. Inhaler technique was checked.
+A043,Montedemo 10 mg,1 tablet at night,30,30,no,
+A045,Ciprodemo 0.3%,3 drops in the affected ear twice a day,7,1,yes,Outer ear infection. Keep the ear dry.
+A046,Sumademo 50 mg,"1 tablet when a migraine starts, no more than 2 a day",30,8,yes,Keep a headache diary until the next visit.
+A047,Metfodemo 500 mg,1 tablet twice a day with food,30,60,yes,HbA1c is 7.1. Walk for 30 minutes daily.
+A047,Glimidemo 1 mg,1 tablet before breakfast,30,30,no,
+A048,Sumademo 50 mg,"1 tablet when a migraine starts, no more than 2 a day",30,8,yes,Keep a headache diary until the next visit.
+A050,Salbudemo 100 mcg,2 puffs when needed,30,1,yes,Mild asthma. Inhaler technique was checked.
+A050,Montedemo 10 mg,1 tablet at night,30,30,no,

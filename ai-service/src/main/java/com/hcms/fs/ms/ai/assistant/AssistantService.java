@@ -1,7 +1,9 @@
 package com.hcms.fs.ms.ai.assistant;
 
 import com.hcms.fs.ms.ai.Caller;
+import com.hcms.fs.ms.ai.Caller.Role;
 import com.hcms.fs.ms.ai.config.AiModel;
+import com.hcms.fs.ms.ai.drug.DrugLabels;
 import com.hcms.fs.ms.ai.hospital.HospitalClient;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
@@ -15,6 +17,7 @@ import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,7 +38,8 @@ public class AssistantService {
             You are the assistant of the Smart Healthcare hospital system. %s
             It is now %s at the clinic. Work out dates such as "next Monday" from that.
 
-            - Use the tools for every fact about doctors, patients and appointments. Never invent names, times or ids.
+            - Use the tools for every fact about doctors, patients, appointments and payments. Never invent names,
+              times, amounts or ids.
             - The prepare tools show a card that the person must confirm. Never say that something has been added or
               booked: say that it is ready to check and confirm.
             - Ask for missing details in one short question. Do not guess them.
@@ -50,17 +54,23 @@ public class AssistantService {
 
     private final AiModel model;
     private final HospitalClient hospital;
+    private final DrugLabels drugLabels;
     private final ZoneId clinicZone;
 
-    public AssistantService(AiModel model, HospitalClient hospital, ZoneId clinicZone) {
+    public AssistantService(AiModel model, HospitalClient hospital, DrugLabels drugLabels, ZoneId clinicZone) {
         this.model = model;
         this.hospital = hospital;
+        this.drugLabels = drugLabels;
         this.clinicZone = clinicZone;
     }
 
     /** Answers the last message, which must be from the person. */
     public Reply reply(Caller caller, List<Message> conversation) {
         HospitalTools tools = toolsFor(caller);
+        List<Object> allTools = new ArrayList<>(List.of(tools));
+        if (drugLabels.isOn() && caller.role() != Role.ROLE_PATIENT) {
+            allTools.add(new DrugTools(drugLabels));
+        }
         MessageWindowChatMemory memory = MessageWindowChatMemory.withMaxMessages(200);
         conversation.subList(0, conversation.size() - 1).forEach(m -> memory.add(toChatMessage(m)));
 
@@ -68,7 +78,7 @@ public class AssistantService {
                 .chatModel(chatModel)
                 .systemMessage(instructionsFor(caller))
                 .chatMemory(memory)
-                .tools(tools)
+                .tools(allTools)
                 .maxToolCallingRoundTrips(MOST_TOOL_ROUNDS)
                 // The AI may correct its own mistakes, but a failure in our system ends the request.
                 .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
@@ -92,7 +102,8 @@ public class AssistantService {
 
     private String instructionsFor(Caller caller) {
         String who = switch (caller.role()) {
-            case ROLE_ADMIN -> "You are helping an admin at the front desk. They can add doctors and book for patients.";
+            case ROLE_ADMIN -> "You are helping an admin at the front desk. They can add doctors, book for patients "
+                    + "and see how much patients paid in a month.";
             case ROLE_DOCTOR -> "You are helping a doctor. You can look things up, but not add or book anything.";
             case ROLE_PATIENT -> "You are helping a patient. You can help them find a doctor and book for themselves.";
         };

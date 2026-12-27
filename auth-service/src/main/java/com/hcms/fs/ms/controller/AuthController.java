@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,5 +47,13 @@ public class AuthController {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);
+    }
+
+    /** patient-service calls this when an admin deletes a patient. Succeeds if there is no login. */
+    @DeleteMapping("/patient-login/{email}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<?> deletePatientLogin(@PathVariable String email) {
+        authService.deletePatientLogin(email);
+        return ResponseEntity.ok(new MessageResponse("Login deleted successfully"));
     }
 }

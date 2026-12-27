@@ -2,12 +2,17 @@ package com.hcms.fs.ms.ai.assistant;
 
 import com.hcms.fs.ms.ai.Caller;
 import com.hcms.fs.ms.ai.hospital.HospitalClient;
+import com.hcms.fs.ms.ai.hospital.MonthlyPayments;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
+import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.TreeMap;
 
-/** Admins can also prepare new doctors, and appointments for any patient. */
+/** Admins can also see payment totals, and prepare new doctors and appointments for any patient. */
 class AdminTools extends HospitalTools {
 
     AdminTools(HospitalClient hospital, Caller caller, ZoneId clinicZone) {
@@ -27,6 +32,38 @@ class AdminTools extends HospitalTools {
                 .limit(10)
                 .map(p -> new PatientInfo(p.id(), p.fullName(), p.age()))
                 .toList();
+    }
+
+    @Tool("Get the total that all patients together paid in one calendar month, already added up. It counts bills "
+            + "by the date they were paid, and leaves out unpaid and cancelled ones.")
+    public String totalPayments(
+            @P("Year and month, such as 2026-12. If no year was given, use the latest such month that has started")
+            String month) {
+        YearMonth asked;
+        try {
+            asked = YearMonth.parse(month);
+        } catch (DateTimeParseException | NullPointerException e) {
+            return "The month must look like 2026-12.";
+        }
+        YearMonth current = YearMonth.from(now());
+        if (asked.isAfter(current)) {
+            return "That month has not started yet.";
+        }
+        MonthlyPayments paid = hospital.payments(asked, caller);
+        // In rupees and as text, so that the AI has nothing to convert or add up.
+        StringBuilder answer = new StringBuilder("Total paid in %s%s: %s. Number of payments: %d.".formatted(
+                asked, asked.equals(current) ? " so far" : "", money(paid.total(), paid.currency()), paid.payments()));
+        new TreeMap<>(paid.byMethod()).forEach((method, amount) ->
+                answer.append(" %s: %s.".formatted(method, money(amount, paid.currency()))));
+        if (paid.testAmount() > 0) {
+            answer.append(" Tell the admin that %s of the total was paid in demo mode, so that money was not received."
+                    .formatted(money(paid.testAmount(), paid.currency())));
+        }
+        return answer.toString();
+    }
+
+    private static String money(long paise, String currency) {
+        return currency + " " + BigDecimal.valueOf(paise, 2).toPlainString();
     }
 
     @Tool("Prepare an appointment for a patient, for the admin to confirm. Get the ids from findPatients and "

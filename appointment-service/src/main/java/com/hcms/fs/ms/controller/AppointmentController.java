@@ -60,6 +60,19 @@ public class AppointmentController {
         }
     }
 
+    /** patient-service calls this when an admin deletes a patient. The gateway lets only admins call it. */
+    @PostMapping("/patient/{patientId}/cancel-upcoming")
+    public ResponseEntity<String> cancelUpcoming(@PathVariable String patientId) {
+        try {
+            int cancelled = appointmentService.cancelUpcoming(patientId);
+            logger.info("Cancelled {} upcoming appointments for patient ID: {}", cancelled, patientId);
+            return ResponseEntity.ok("Appointments cancelled: " + cancelled);
+        } catch (Exception e) {
+            logger.error("Error cancelling appointments for patient ID {}: {}", patientId, e.getMessage(), e);
+            return ResponseEntity.internalServerError().body("Unable to cancel appointments.");
+        }
+    }
+
     @GetMapping("/all")
     public ResponseEntity<?> getAllAppointments() {
         logger.info("Fetching all appointments.");

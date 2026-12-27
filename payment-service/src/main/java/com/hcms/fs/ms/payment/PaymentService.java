@@ -4,13 +4,18 @@ import com.hcms.fs.ms.payment.AppointmentClient.Appointment;
 import com.hcms.fs.ms.payment.PaymentStore.Settlement;
 import com.hcms.fs.ms.payment.gateway.DemoGateway;
 import com.hcms.fs.ms.payment.gateway.OnlineGateway;
+import com.hcms.fs.ms.payment.model.MonthlySummary;
 import com.hcms.fs.ms.payment.model.Payment;
 import com.hcms.fs.ms.payment.model.PaymentMethod;
 import com.hcms.fs.ms.payment.model.PaymentStatus;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -32,15 +37,30 @@ public class PaymentService {
     private final PaymentStore store;
     private final AppointmentClient appointments;
     private final OnlineGateway gateway;
+    private final ZoneId clinicZone;
 
-    public PaymentService(PaymentStore store, AppointmentClient appointments, OnlineGateway gateway) {
+    public PaymentService(
+            PaymentStore store, AppointmentClient appointments, OnlineGateway gateway, ZoneId clinicZone) {
         this.store = store;
         this.appointments = appointments;
         this.gateway = gateway;
+        this.clinicZone = clinicZone;
     }
 
     public List<Payment> list(Caller caller) {
         return caller.admin() ? store.findAll() : store.findByPatientEmail(caller.email());
+    }
+
+    /** Adds up what was paid in a month, by the date of payment and not of the bill or the visit. */
+    public MonthlySummary summary(YearMonth month) {
+        List<Payment> paid = store.findPaidBetween(
+                month.atDay(1).atStartOfDay(clinicZone).toInstant(),
+                month.plusMonths(1).atDay(1).atStartOfDay(clinicZone).toInstant());
+        Map<PaymentMethod, Long> byMethod = new EnumMap<>(PaymentMethod.class);
+        paid.forEach(p -> byMethod.merge(p.method(), p.amount(), Long::sum));
+        return new MonthlySummary(
+                month, "INR", paid.stream().mapToLong(Payment::amount).sum(), paid.size(),
+                paid.stream().filter(Payment::test).mapToLong(Payment::amount).sum(), byMethod);
     }
 
     public Payment createBill(
@@ -51,7 +71,7 @@ public class PaymentService {
             throw PaymentException.conflict("This appointment was cancelled, so it cannot be billed");
         }
         Payment bill = new Payment(
-                UUID.randomUUID().toString(), appointmentId, appointmentId, appointment.time(),
+                UUID.randomUUID().toString(), appointmentId, appointmentId, null, null, appointment.time(),
                 appointment.patientName(), appointment.patientEmail(), appointment.doctorName(),
                 description.trim(), amount, "INR", PaymentStatus.PENDING,
                 null, null, null, null, null, null, false, false, Instant.now(), null);
@@ -59,6 +79,29 @@ public class PaymentService {
             throw PaymentException.conflict("This appointment already has a bill");
         }
         return bill;
+    }
+
+    /** What pharmacy-service sends to bill a sale. */
+    public record MedicineSale(
+            String saleId, String patientName, String patientEmail, String doctorName, String description,
+            long amount) {
+    }
+
+    /** Safe to repeat: if the sale already has a bill, that one is returned. */
+    public Payment createMedicineBill(MedicineSale sale) {
+        Payment bill = new Payment(
+                UUID.randomUUID().toString(), null, null, sale.saleId(), sale.saleId(), null,
+                sale.patientName(), sale.patientEmail(), sale.doctorName(),
+                sale.description().trim(), sale.amount(), "INR", PaymentStatus.PENDING,
+                null, null, null, null, null, null, false, false, Instant.now(), null);
+        return store.insert(bill)
+                ? bill
+                : store.findActiveBySaleId(sale.saleId()).orElseThrow(PaymentService::changed);
+    }
+
+    /** The bill of a sale, unless it was cancelled. Checks first whether an online payment has arrived. */
+    public Optional<Payment> findMedicineBill(String saleId) {
+        return store.findActiveBySaleId(saleId).map(this::syncWithGateway);
     }
 
     public Payment recordCash(String id, Caller caller) {

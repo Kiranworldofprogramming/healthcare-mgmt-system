@@ -27,7 +27,12 @@ ai:
 clinic:
   timezone: ${CLINIC_TIMEZONE:Asia/Kolkata}
 
+drug-info:
+  # The MCP server that looks up drug labels. Empty turns that off.
+  url: ${DRUG_INFO_URL:http://drug-info-service:3010/mcp}
+
 hospital:
   doctor-url: ${DOCTOR_SERVICE_URL:http://doctor-service:8080/api/v1/doctor}
   patient-url: ${PATIENT_SERVICE_URL:http://patient-service:8080/api/v1/patient}
   appointment-url: ${APPOINTMENT_SERVICE_URL:http://appointment-service:8080/api/v1/appointments}
+  payment-url: ${PAYMENT_SERVICE_URL:http://payment-service:8080/api/v1/payments}

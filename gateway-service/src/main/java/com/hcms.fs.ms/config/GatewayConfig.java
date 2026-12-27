@@ -23,7 +23,8 @@ public class GatewayConfig {
             @Value("${services.payment}") String payment,
             @Value("${services.pharmacy}") String pharmacy,
             @Value("${services.ai}") String ai,
-            @Value("${services.rag}") String rag) {
+            @Value("${services.rag}") String rag,
+            @Value("${services.data}") String data) {
         // auth-service checks its own requests, because people call it before they have a token.
         GatewayFilter open = (exchange, chain) -> chain.filter(exchange);
 
@@ -36,6 +37,7 @@ public class GatewayConfig {
         add(routes, "pharmacy", "/api/v1/pharmacy/**", pharmacy, authentication);
         add(routes, "ai", "/api/v1/ai/**", ai, authentication);
         add(routes, "rag", "/api/v1/rag/**", rag, authentication);
+        add(routes, "data", "/api/v1/data/**", data, authentication);
         return routes.build();
     }
 

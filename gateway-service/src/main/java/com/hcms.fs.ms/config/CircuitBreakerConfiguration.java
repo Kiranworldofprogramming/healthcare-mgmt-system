@@ -20,8 +20,8 @@ public class CircuitBreakerConfiguration {
             factory.configureDefault(id -> config(id, Duration.ofSeconds(10)));
             // These wait for other services, and payments also for Razorpay.
             factory.configure(b -> settings(b, Duration.ofSeconds(45)), "payment", "pharmacy");
-            // An AI model on this computer can take minutes.
-            factory.configure(b -> settings(b, Duration.ofMinutes(5)), "ai", "rag");
+            // An AI model on this computer can take minutes, and so can a large file of logins.
+            factory.configure(b -> settings(b, Duration.ofMinutes(5)), "ai", "rag", "data");
         };
     }
 
