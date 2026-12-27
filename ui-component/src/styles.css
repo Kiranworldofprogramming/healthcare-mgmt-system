@@ -1,24 +1,92 @@
-/* Colours come from hospital signs: navy boards, yellow markers, pale corridors. */
+/*
+ * One colour. --pick is the colour a person chose (src/theme.ts), and every shade below keeps its
+ * hue but sets its own lightness, so text stays readable whichever colour that is.
+ * Solid accent marks what needs attention, a soft tint what is under way, an outline what is done.
+ * Red is only for errors and deleting.
+ */
 :root {
-  --navy: #14305f;
-  --navy-light: #2a4a80;
-  --yellow: #ffc72c;
-  --yellow-pale: #fff0c2;
-  --ink: #182338;
-  --muted: #55617a;
-  --line: #d3dbe6;
-  --corridor: #eef2f7;
-  --white: #ffffff;
-  --green: #17663f;
-  --green-pale: #dcf1e4;
-  --blue-pale: #dde7f8;
-  --red: #b3261e;
-  --red-pale: #fbe4e2;
+  color-scheme: light dark;
+  --pick: #0369a1;
+  --accent: light-dark(
+    oklch(from var(--pick) min(l, 0.48) c h),
+    oklch(from var(--pick) max(l, 0.78) min(c, 0.12) h)
+  );
+  --accent-strong: light-dark(
+    oklch(from var(--pick) min(l, 0.4) c h),
+    oklch(from var(--pick) max(l, 0.86) min(c, 0.08) h)
+  );
+  --accent-mid: light-dark(
+    oklch(from var(--pick) 0.68 min(c, 0.12) h),
+    oklch(from var(--pick) 0.55 min(c, 0.1) h)
+  );
+  --accent-soft: light-dark(
+    oklch(from var(--pick) 0.945 min(c, 0.03) h),
+    oklch(from var(--pick) 0.32 min(c, 0.05) h)
+  );
+  --on-accent: light-dark(#fff, oklch(from var(--pick) 0.2 min(c, 0.04) h));
+  /* Large areas of colour, always with white text */
+  --board: light-dark(
+    oklch(from var(--pick) 0.38 min(c, 0.12) h),
+    oklch(from var(--pick) 0.3 min(c, 0.07) h)
+  );
+  --board-line: oklch(from var(--pick) 0.74 min(c, 0.11) h);
+  --wall-shade: light-dark(
+    oklch(from var(--pick) 0.88 min(c, 0.05) h),
+    oklch(from var(--pick) 0.27 min(c, 0.04) h)
+  );
+  --bg: light-dark(
+    oklch(from var(--pick) 0.982 min(c, 0.008) h),
+    oklch(from var(--pick) 0.175 min(c, 0.015) h)
+  );
+  --surface: light-dark(#fff, oklch(from var(--pick) 0.225 min(c, 0.02) h));
+  /* White coats and paper in the drawings */
+  --paper: light-dark(#fff, oklch(from var(--pick) 0.88 min(c, 0.02) h));
+  --tint: light-dark(
+    oklch(from var(--pick) 0.965 min(c, 0.012) h),
+    oklch(from var(--pick) 0.275 min(c, 0.024) h)
+  );
+  --line: light-dark(
+    oklch(from var(--pick) 0.905 min(c, 0.018) h),
+    oklch(from var(--pick) 0.36 min(c, 0.025) h)
+  );
+  --control: light-dark(
+    oklch(from var(--pick) 0.62 min(c, 0.03) h),
+    oklch(from var(--pick) 0.6 min(c, 0.03) h)
+  );
+  --ink: light-dark(
+    oklch(from var(--pick) 0.25 min(c, 0.03) h),
+    oklch(from var(--pick) 0.94 min(c, 0.01) h)
+  );
+  --muted: light-dark(
+    oklch(from var(--pick) 0.48 min(c, 0.03) h),
+    oklch(from var(--pick) 0.76 min(c, 0.02) h)
+  );
+  --red: light-dark(#b3261e, #c5372e);
+  --red-strong: light-dark(#8f1d17, #a92c24);
+  --red-pale: light-dark(#fbe4e2, #4a1f1c);
+  --red-ink: light-dark(#7d1913, #ffb9b3);
+  --header: 3.75rem;
   font-family: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--ink);
-  background: var(--white);
+  background: var(--bg);
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+/* Soft light in the corners of every page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(38rem 26rem at 4% 0%, var(--wall-shade), transparent 72%),
+    radial-gradient(34rem 28rem at 100% 14%, var(--accent-soft), transparent 72%);
 }
 
 * {
@@ -56,7 +124,7 @@ h3 {
   overflow-wrap: anywhere;
 }
 a {
-  color: var(--navy);
+  color: var(--accent);
   text-underline-offset: 0.2em;
 }
 button,
@@ -74,9 +142,8 @@ button:disabled {
   opacity: 0.6;
 }
 :focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--navy);
 }
 svg {
   width: 1.25rem;
@@ -88,31 +155,31 @@ svg {
 .button {
   display: inline-block;
   padding: 0.5rem 1rem;
-  border: 1.5px solid var(--navy);
-  border-radius: 4px;
-  background: var(--white);
-  color: var(--navy);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
 }
 .button:hover {
-  background: var(--blue-pale);
+  background: var(--accent-soft);
 }
 .button.primary {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .button.primary:hover {
-  background: var(--navy-light);
+  background: var(--accent-strong);
 }
 .button.danger {
   border-color: var(--red);
   background: var(--red);
-  color: var(--white);
+  color: #fff;
 }
 .button.danger:hover {
-  background: #8f1d17;
+  background: var(--red-strong);
 }
 .button.wide {
   width: 100%;
@@ -162,15 +229,19 @@ textarea {
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid #7c889e;
-  border-radius: 4px;
-  background: var(--white);
+  border: 1.5px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
 }
 input:read-only:not([type="checkbox"], [type="radio"]) {
-  background: var(--corridor);
+  background: var(--tint);
 }
 textarea {
   resize: vertical;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 .hint {
   color: var(--muted);
@@ -181,9 +252,9 @@ textarea {
 }
 .error-note {
   padding: 0.625rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--red-pale);
-  color: #7d1913;
+  color: var(--red-ink);
 }
 .choices {
   display: grid;
@@ -195,6 +266,7 @@ textarea {
   margin-bottom: 0.3rem;
 }
 .choices label {
+  background: var(--surface);
   display: flex;
   gap: 0.75rem;
   padding: 0.875rem 1rem;
@@ -203,18 +275,18 @@ textarea {
   cursor: pointer;
 }
 .choices label:hover {
-  border-color: var(--navy);
+  border-color: var(--accent);
 }
 .choices label:has(:checked) {
-  border-color: var(--navy);
-  background: var(--blue-pale);
-  box-shadow: inset 0 0 0 1px var(--navy);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .choices input {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0.15rem 0 0;
-  accent-color: var(--navy);
+  accent-color: var(--accent);
 }
 .choices strong {
   font-weight: 600;
@@ -235,7 +307,7 @@ textarea {
   height: 1.75rem;
   margin: 0;
   border-radius: 1rem;
-  background: #7c889e;
+  background: var(--control);
   cursor: inherit;
   transition: background 0.15s;
 }
@@ -245,11 +317,11 @@ textarea {
   inset: 0.2rem auto 0.2rem 0.2rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--surface);
   transition: translate 0.15s;
 }
 .switch input:checked {
-  background: var(--green);
+  background: var(--accent);
 }
 .switch input:checked::after {
   translate: 1.25rem 0;
@@ -269,75 +341,456 @@ a.brand {
   color: inherit;
   text-decoration: none;
 }
-.brand img {
+.logo {
   width: 2rem;
   height: 2rem;
 }
+.logo rect {
+  fill: var(--accent);
+}
+.logo path {
+  fill: var(--on-accent);
+}
 .shell {
   display: grid;
-  grid-template-columns: 15.5rem minmax(0, 1fr);
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  grid-template-rows: var(--header) 1fr auto;
   min-height: 100dvh;
 }
-.sign {
+
+/* The header runs across the top. Its brand lines up with the menu below. */
+.header {
   position: sticky;
   top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  height: 100dvh;
-  padding: 1.5rem 0;
-  background: var(--navy);
-  color: var(--white);
+  z-index: 6;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  height: var(--header);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
 }
-.sign .brand,
-.account {
+.header .brand {
+  align-self: center;
   padding: 0 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
-.sign nav a {
+.header-greeting {
+  display: grid;
+  padding-left: 3rem;
+  line-height: 1.35;
+}
+.header-greeting strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.header-greeting span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 1.5rem;
+}
+.header-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+}
+.header-bell:hover {
+  background: var(--accent-soft);
+}
+.header-bell span {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 1.1875rem;
+  padding: 0 0.1875rem;
+  border: 2px solid var(--surface);
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  line-height: 0.9375rem;
+  text-align: center;
+}
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1875rem 0.75rem 0.1875rem 0.1875rem;
+  border: 0;
+  border-radius: 2rem;
+  background: none;
+  text-align: left;
+}
+.header-account:hover {
+  background: var(--tint);
+}
+.header-account .avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8125rem;
+}
+.header-account > span:last-child {
+  display: grid;
+  line-height: 1.25;
+}
+.header-account strong {
+  max-width: 14rem;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-account small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.header-bell svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.header-panel {
+  position: fixed;
+  inset: calc(var(--header) + 0.5rem) 1.5rem auto auto;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - var(--header) - 1.5rem);
+  margin: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  box-shadow: 0 16px 40px rgb(15 23 42 / 0.2);
+}
+.header-panel h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.header-panel li {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 1.25rem;
-  color: var(--white);
+  padding: 0.625rem 0;
+}
+.header-panel li + li {
+  border-top: 1px solid var(--line);
+}
+.header-panel li .avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.9375rem;
+}
+.header-panel li div,
+.header-who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.header-panel strong {
+  font-weight: 600;
+}
+.header-panel li span:not(.avatar),
+.header-who span,
+.header-none {
+  color: var(--muted);
+}
+.header-panel > a {
+  display: block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+.header-menu {
+  width: min(17rem, calc(100vw - 2rem));
+  padding: 0.5rem;
+}
+.header-who {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.header-menu > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
 }
-.sign nav a:hover {
-  background: var(--navy-light);
+.header-menu > :is(a, button):hover {
+  background: var(--tint);
 }
-.sign nav a.active {
-  background: var(--yellow);
-  color: var(--navy);
-}
-.sign nav a:focus-visible {
-  outline-offset: -4px;
-  box-shadow: none;
-}
-.sign nav a.active:focus-visible {
-  outline-color: var(--navy);
-}
-.account {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: auto;
-}
-.account button {
+
+/* Choosing the colour and look */
+.theme {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+}
+.modes {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.modes button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
   padding: 0;
   border: 0;
+  border-radius: 6px;
   background: none;
-  color: inherit;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: var(--muted);
+}
+.modes button:hover {
+  background: var(--tint);
+}
+.modes button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.modes svg {
+  width: 1rem;
+  height: 1rem;
+}
+.theme-open {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.125rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.theme-open:hover {
+  border-color: var(--accent);
+}
+.theme-dot {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--pick);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.theme-panel {
+  width: min(20rem, calc(100vw - 2rem));
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+}
+.swatches button {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 0.9375rem;
+}
+.swatches button:hover {
+  background: var(--tint);
+}
+.swatches button[aria-pressed="true"] {
+  font-weight: 600;
+}
+.swatches button span {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: #fff;
+}
+.theme-own {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.theme-own input[type="color"] {
+  width: 3rem;
+  min-height: 2.25rem;
+  height: 2.25rem;
+  padding: 0.1875rem;
+  cursor: pointer;
+}
+.theme-panel .modes {
+  display: none;
+  margin-top: 1rem;
+}
+@media (max-width: 72rem) {
+  .theme > .modes,
+  .theme-word {
+    display: none;
+  }
+  .theme-panel .modes {
+    display: flex;
+  }
+  .theme-panel .modes button {
+    flex: 1;
+    height: 2.5rem;
+  }
+  .theme-open {
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+  }
+}
+
+.sign {
+  position: sticky;
+  top: var(--header);
+  grid-row: 2 / span 2;
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  height: calc(100dvh - var(--header));
+  padding: 1.5rem 0.75rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+.sign-group {
+  display: grid;
+  gap: 0.125rem;
+}
+.sign-group p {
+  padding: 0 0.625rem 0.375rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.sign a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3125rem 0.375rem;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+/* Each icon sits on its own small tile, which fills with colour on the open page */
+.sign-group svg {
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--accent);
+  transition: background 0.15s;
+}
+.sign a:hover {
+  background: var(--tint);
+}
+.sign a:hover svg {
+  background: var(--accent-soft);
+}
+.sign .active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sign a.active svg {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* Only phones need the More button, which opens the links that do not fit */
+.sign button,
+.more-menu {
+  display: none;
+}
+.header-menu > a.active {
+  background: var(--accent-soft);
 }
 .page {
   width: 100%;
-  max-width: 66rem;
-  padding: 2.5rem 3rem 4rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2.25rem 3rem 3rem;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1rem 3rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.footer nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.footer nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.footer .logo {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.welcome .footer {
+  grid-column: 1 / -1;
+  min-height: var(--foot);
+  padding-block: 0.5rem;
+  padding-inline: var(--side);
+  background: var(--surface);
 }
 .page-head {
   display: flex;
@@ -384,8 +837,8 @@ a.brand {
   font-weight: 600;
 }
 .filters button[aria-pressed="true"] {
-  border-color: var(--yellow);
-  color: var(--ink);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .count {
   font-variant-numeric: tabular-nums;
@@ -409,7 +862,7 @@ a.brand {
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.03em;
-  color: var(--navy);
+  color: var(--accent);
 }
 .day-name {
   display: block;
@@ -426,8 +879,8 @@ a.brand {
 .booking-summary {
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--white);
-  box-shadow: 0 1px 2px rgb(20 48 95 / 0.06), 0 4px 12px rgb(20 48 95 / 0.05);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.05);
 }
 .entry {
   display: grid;
@@ -445,24 +898,16 @@ a.brand {
   min-width: 6.75rem;
   padding: 0.625rem 0.75rem;
   border-radius: 8px;
-  background: var(--corridor);
+  background: var(--tint);
   color: var(--muted);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-[data-status="PENDING"] > .entry-tile {
-  background: var(--yellow-pale);
-  color: var(--navy);
-}
+[data-status="PENDING"] > .entry-tile,
 [data-status="CONFIRMED"] > .entry-tile {
-  background: var(--navy);
-  color: var(--white);
-}
-[data-status="COMPLETED"] > .entry-tile,
-[data-status="PAID"] > .entry-tile {
-  background: var(--green-pale);
-  color: var(--green);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .entry-body {
   min-width: 0;
@@ -485,7 +930,7 @@ a.brand {
   margin-top: 0.75rem;
   padding: 0.625rem 0.875rem;
   border-radius: 8px;
-  background: var(--corridor);
+  background: var(--tint);
 }
 .entry-side {
   display: flex;
@@ -508,18 +953,35 @@ a.brand {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Needs attention */
 [data-status="PENDING"] .status,
-.status[data-doctor="NOT_AVAILABLE"] {
-  background: var(--yellow);
+.status:is([data-stock="low"], [data-order="unpaid"]),
+.status:is([data-flag="LOW"], [data-flag="HIGH"], [data-flag="ABNORMAL"]) {
+  background: var(--accent);
+  color: var(--on-accent);
 }
-[data-status="CONFIRMED"] .status {
-  background: var(--navy);
-  color: var(--white);
+/* Under way, or ready */
+[data-status="CONFIRMED"] .status,
+.status[data-doctor="AVAILABLE"],
+.status[data-order="ready"],
+.status[data-outcome="LOADED"],
+.status:is([data-guide="READY"], [data-guide="passed"]) {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
-[data-status="COMPLETED"] .status,
-.status[data-doctor="AVAILABLE"] {
-  background: var(--green-pale);
-  color: var(--green);
+/* Done, or nothing to do */
+:is([data-status="COMPLETED"], [data-status="PAID"]) .status,
+.status[data-doctor="NOT_AVAILABLE"],
+.status[data-stock="ok"],
+.status[data-flag="NORMAL"] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--control);
+}
+.status[data-stock="none"],
+.status[data-outcome="FAILED"],
+.status:is([data-guide="REFUSED"], [data-guide="failed"]) {
+  background: var(--red-pale);
+  color: var(--red-ink);
 }
 
 /* Doctors and patients */
@@ -542,7 +1004,7 @@ a.brand {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--navy);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -609,17 +1071,19 @@ a.brand {
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background: var(--blue-pale);
-  color: var(--navy);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 600;
   text-transform: uppercase;
 }
 .avatar[data-doctor="AVAILABLE"] {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .avatar[data-doctor="NOT_AVAILABLE"] {
-  background: var(--yellow);
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--control);
+  color: var(--muted);
 }
 .avatar[data-doctor="DISABLED"] {
   background: var(--line);
@@ -677,8 +1141,8 @@ a.brand {
 }
 .plate {
   padding: 1rem 1.25rem;
-  background: var(--navy);
-  color: var(--white);
+  background: var(--board);
+  color: #fff;
 }
 .plate h2 {
   font-size: 1.1875rem;
@@ -701,8 +1165,8 @@ a.brand {
     box-shadow 0.15s;
 }
 .poppable:hover {
-  border-color: var(--navy);
-  box-shadow: 0 2px 4px rgb(20 48 95 / 0.08), 0 10px 24px rgb(20 48 95 / 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 2px 4px rgb(15 23 42 / 0.08), 0 10px 24px rgb(15 23 42 / 0.14);
 }
 .poppable > dialog {
   cursor: auto;
@@ -719,7 +1183,7 @@ a.brand {
   padding: 0;
   border: 0;
   border-radius: 14px;
-  box-shadow: 0 24px 64px rgb(20 48 95 / 0.35);
+  box-shadow: 0 24px 64px rgb(15 23 42 / 0.35);
 }
 .pop-body {
   position: relative;
@@ -802,6 +1266,7 @@ a.brand {
   gap: 0.75rem;
 }
 .plate-choice {
+  background: var(--surface);
   display: flex;
   align-items: center;
   gap: 0.875rem;
@@ -812,16 +1277,16 @@ a.brand {
   cursor: pointer;
 }
 .plate-choice:hover {
-  border-color: var(--navy);
+  border-color: var(--accent);
 }
 .plate-choice:has(:checked) {
-  border-color: var(--navy);
-  background: var(--blue-pale);
-  box-shadow: inset 0 0 0 1px var(--navy);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .plate-choice:has(:checked) .avatar {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .plate-choice input {
   flex: none;
@@ -829,7 +1294,7 @@ a.brand {
   height: 1.25rem;
   order: 1;
   margin: 0 0 0 auto;
-  accent-color: var(--navy);
+  accent-color: var(--accent);
 }
 .plate-choice > span {
   min-width: 0;
@@ -844,7 +1309,7 @@ a.brand {
 }
 .booking-summary {
   position: sticky;
-  top: 2.5rem;
+  top: calc(var(--header) + 1.5rem);
   overflow: hidden;
 }
 .booking-summary .plate-body {
@@ -871,7 +1336,7 @@ a.brand {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.015em;
-  color: var(--navy);
+  color: var(--accent);
 }
 .filters + .bills {
   margin-top: 1.5rem;
@@ -896,7 +1361,7 @@ a.brand {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--navy);
+  color: var(--accent);
 }
 .amount-due + .choices {
   margin: 1rem 0;
@@ -907,7 +1372,7 @@ a.brand {
   margin: 0.25rem 0;
   padding: 0.125rem 0.5rem;
   border-radius: 3px;
-  background: var(--yellow-pale);
+  background: var(--accent-soft);
 }
 .details {
   margin-top: 1rem;
@@ -950,26 +1415,13 @@ a.brand {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.status[data-stock="ok"],
-.status[data-order="ready"] {
-  background: var(--green-pale);
-  color: var(--green);
-}
-.status[data-stock="low"],
-.status[data-order="unpaid"] {
-  background: var(--yellow);
-}
-.status[data-stock="none"] {
-  background: var(--red-pale);
-  color: #7d1913;
-}
 .card-meta {
   color: var(--muted);
 }
 .cheaper {
   padding: 0.625rem 0.875rem;
   border-radius: 8px;
-  background: var(--corridor);
+  background: var(--tint);
 }
 .cheaper strong {
   font-weight: 600;
@@ -995,7 +1447,7 @@ a.brand {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 1rem;
   padding: 0.5rem 0.75rem;
-  background: var(--corridor);
+  background: var(--tint);
 }
 .slip-items li + li {
   margin-top: 0.25rem;
@@ -1064,7 +1516,7 @@ a.brand {
   padding: 1rem;
   border: 0;
   border-radius: 8px;
-  background: var(--corridor);
+  background: var(--tint);
 }
 .line legend {
   float: left;
@@ -1088,7 +1540,7 @@ a.brand {
 .check input {
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: var(--navy);
+  accent-color: var(--accent);
 }
 .line > .text-button {
   justify-self: start;
@@ -1098,7 +1550,7 @@ a.brand {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--navy);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1108,47 +1560,171 @@ a.brand {
 .slip-head h3 {
   font-size: 1.25rem;
 }
+.form-card {
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+.directory .form-card .field label {
+  font-weight: 550;
+}
 .data-upload {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
   max-width: 44rem;
   margin-bottom: 2rem;
 }
+.data-upload > .button {
+  align-self: flex-start;
+}
+.drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.75rem 1rem;
+  border: 2px dashed var(--accent-mid);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  text-align: center;
+}
+.drop:hover {
+  border-color: var(--accent);
+}
+.drop:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.drop svg {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.25rem;
+  color: var(--accent);
+}
+.drop label {
+  font-weight: 600;
+}
+.drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.data-files li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0;
+}
+.data-files li + li {
+  border-top: 1px solid var(--line);
+}
+.data-files svg {
+  color: var(--accent);
+}
+.data-files strong {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.data-files span {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.data .data-results .slips > .card {
+  padding-bottom: 1.25rem;
+}
 .data-problems {
   max-height: 20rem;
-  margin-top: 0.5rem;
-  padding-left: 1.25rem;
+  padding: 0.75rem 1rem 0.75rem 2rem;
   overflow-y: auto;
+  border-radius: 8px;
+  background: var(--red-pale);
+  color: var(--red-ink);
   list-style: disc;
 }
-.data-columns {
-  display: grid;
-  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
-  gap: 0.25rem 1rem;
-  margin: 0.5rem 0;
+.data-kinds {
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.data-kinds .card-head {
+  align-items: flex-start;
+}
+.data-kinds h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.data-columns div {
+  padding: 0.5rem 0;
+}
+.data-columns div + div {
+  border-top: 1px solid var(--line);
 }
 .data-columns dt {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .data-columns dd {
-  margin: 0;
   color: var(--muted);
 }
-.status[data-outcome="LOADED"] {
-  background: var(--green-pale);
-  color: var(--green);
-}
-.status[data-outcome="FAILED"] {
-  background: var(--red-pale);
-  color: #7d1913;
-}
-
 /* Hospital guide */
-.guide-sources {
+/* The tabs of the front desk take some of the chat's height */
+.guide .filters + .assistant {
+  min-height: calc(100dvh - var(--header) - 13.25rem);
+  padding-top: 1.5rem;
+}
+.guide strong {
+  font-weight: 600;
+}
+.guide-answer {
+  display: grid;
+  gap: 0.875rem;
+  padding: 0.875rem 1.125rem;
+}
+.guide-answer > p {
+  white-space: pre-wrap;
+}
+.guide-sources h3 {
+  margin-bottom: 0.375rem;
   color: var(--muted);
   font-size: 0.9375rem;
+  font-weight: 400;
+}
+.guide-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.guide-sources li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.guide-sources svg {
+  width: 1rem;
+  height: 1rem;
+}
+.guide .card:not(:has(> .row-actions)) {
+  padding-bottom: 1.25rem;
+}
+.guide-result .slips {
+  gap: 0;
+}
+.guide-result .slips > li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.guide .card > .checks {
+  margin: 0;
 }
 .checks {
   display: grid;
@@ -1164,23 +1740,13 @@ a.brand {
   width: 1.125rem;
   height: 1.125rem;
   margin-top: 0.2rem;
-  color: var(--green);
+  color: var(--accent);
 }
 .checks [data-passed="false"] svg {
-  color: #b3261e;
+  color: var(--red-ink);
 }
 .checks span {
   color: var(--muted);
-}
-.status[data-guide="READY"],
-.status[data-guide="passed"] {
-  background: var(--green-pale);
-  color: var(--green);
-}
-.status[data-guide="REFUSED"],
-.status[data-guide="failed"] {
-  background: var(--red-pale);
-  color: #7d1913;
 }
 .pharmacy-tools .button + .button {
   margin-left: 0;
@@ -1196,7 +1762,7 @@ a.brand {
 }
 summary {
   width: fit-content;
-  color: var(--navy);
+  color: var(--accent);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1205,8 +1771,8 @@ summary {
 .assistant {
   display: flex;
   flex-direction: column;
-  max-width: 48rem;
-  min-height: calc(100dvh - 6.5rem);
+  /* Leaves the page's own space and the footer in view */
+  min-height: calc(100dvh - var(--header) - 8.75rem);
 }
 .chat {
   display: grid;
@@ -1220,26 +1786,81 @@ summary {
   justify-items: start;
   gap: 0.5rem;
 }
-.chat-start p {
+.chat-start > .logo {
+  width: 3rem;
+  height: 3rem;
   margin-bottom: 0.5rem;
+}
+.chat-start h2 {
+  font-size: 1.375rem;
+}
+.chat-start > p {
+  color: var(--muted);
+}
+.chat-start ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(max(18rem, 40%), 100%), 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1rem;
 }
 .chat-start .button {
   text-align: left;
   white-space: normal;
 }
+.chat-idea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  width: 100%;
+  height: 100%;
+  min-height: 4.25rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.chat-idea:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 4px rgb(15 23 42 / 0.06), 0 8px 20px rgb(15 23 42 / 0.1);
+}
+.chat-idea svg {
+  color: var(--accent);
+}
+.chat-idea strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.chat-attach {
+  justify-content: flex-start;
+  background: var(--accent-soft);
+  color: var(--muted);
+}
+.chat-attach svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
 .said {
   justify-self: end;
   max-width: 85%;
   padding: 0.625rem 1rem;
-  border-radius: 4px;
-  background: var(--blue-pale);
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .said-file {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .answer {
   display: grid;
@@ -1252,17 +1873,100 @@ summary {
 .chat .loading {
   padding: 0;
 }
+/* Scrolling to the end stops above the message box, with room for an attached file */
+.chat > div:last-child {
+  scroll-margin-bottom: 11.5rem;
+}
+/* The assistant's replies: its mark on the left, and what it says in a card */
+.reply {
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.reply > * {
+  grid-column: 2;
+}
+.reply > .logo {
+  grid-column: 1;
+  width: 2rem;
+  height: 2rem;
+  margin-top: 0.375rem;
+}
+.bubble,
 .proposal {
-  padding: 1rem;
-  border-top: 8px solid var(--yellow);
-  background: var(--corridor);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 12px rgb(15 23 42 / 0.04);
+}
+.bubble {
+  justify-self: start;
+  max-width: min(100%, 48rem);
+  padding: 0.625rem 1rem;
+  border-radius: 4px 14px 14px 14px;
+}
+.thinking {
+  color: var(--muted);
+  animation: thinking 1.4s ease-in-out infinite alternate;
+}
+@keyframes thinking {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking {
+    animation: none;
+  }
+}
+.proposal {
+  padding: 1.125rem 1.25rem;
+  border-radius: 10px;
+}
+.proposal h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.proposal h3 svg {
+  color: var(--accent);
 }
 .proposal .details {
+  margin-top: 0.75rem;
+}
+.proposal .details div {
+  grid-template-columns: 7rem minmax(0, 1fr);
+  border-top-width: 1px;
+}
+.proposal .error-note {
+  margin-top: 0.5rem;
+}
+.proposal .actions {
   margin-top: 0.75rem;
 }
 .proposal > .status {
   width: fit-content;
   margin-top: 0.75rem;
+}
+.status[data-proposal="saved"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.analysis strong,
+.analysis h3 {
+  font-weight: 600;
+}
+.analysis h3 {
+  font-size: 1.0625rem;
+}
+.analysis.bubble {
+  max-width: none;
+  justify-self: stretch;
+  padding: 1.125rem 1.25rem;
+}
+.analysis .hint {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
 }
 .analysis {
   display: grid;
@@ -1283,15 +1987,6 @@ summary {
 .readings .status {
   justify-self: end;
 }
-.status[data-flag="NORMAL"] {
-  background: var(--green-pale);
-  color: var(--green);
-}
-.status[data-flag="LOW"],
-.status[data-flag="HIGH"],
-.status[data-flag="ABNORMAL"] {
-  background: var(--yellow);
-}
 .questions {
   padding-left: 1.25rem;
   list-style: disc;
@@ -1301,8 +1996,7 @@ summary {
   bottom: 0;
   gap: 0.5rem;
   padding: 0.75rem 0 1rem;
-  border-top: 1.5px solid var(--line);
-  background: var(--white);
+  background: linear-gradient(transparent, var(--bg) 1.25rem);
 }
 .composer-row,
 .composer-file {
@@ -1310,7 +2004,30 @@ summary {
   align-items: center;
   gap: 0.5rem;
 }
+.composer-row {
+  padding: 0.375rem;
+  border: 1.5px solid var(--control);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgb(15 23 42 / 0.08);
+}
+.composer-row:has(textarea:focus) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 4px 16px rgb(15 23 42 / 0.08);
+}
+.composer-row .icon-button {
+  border-radius: 10px;
+  color: var(--accent);
+}
+.composer-row .icon-button:hover {
+  background: var(--tint);
+}
+.composer-row textarea:focus-visible {
+  outline: none;
+}
 .composer-row textarea {
+  border: 0;
+  background: none;
   flex: 1;
   max-height: 9rem;
   field-sizing: content;
@@ -1320,8 +2037,10 @@ summary {
   flex: none;
 }
 .composer-file {
-  padding-left: 0.75rem;
-  background: var(--corridor);
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
 }
 .composer-file span {
   flex: 1;
@@ -1340,12 +2059,12 @@ dialog {
   max-height: calc(100dvh - 2rem);
   padding: 0 1.5rem 1.5rem;
   border: 0;
-  border-top: 8px solid var(--yellow);
-  border-radius: 4px;
+  border-radius: 14px;
+  background: var(--surface);
   color: inherit;
 }
 dialog::backdrop {
-  background: rgb(20 48 95 / 0.6);
+  background: rgb(8 15 28 / 0.55);
 }
 dialog > header {
   position: sticky;
@@ -1356,7 +2075,7 @@ dialog > header {
   gap: 1rem;
   margin-right: -0.75rem;
   padding: 0.75rem 0;
-  background: var(--white);
+  background: var(--surface);
 }
 dialog h2 {
   font-size: 1.375rem;
@@ -1384,7 +2103,7 @@ dialog .day-name {
 .credentials {
   margin-top: 1rem;
   padding: 1rem;
-  background: var(--corridor);
+  background: var(--tint);
 }
 .credentials dt {
   color: var(--muted);
@@ -1403,9 +2122,9 @@ dialog .day-name {
   left: 50%;
   z-index: 10;
   padding: 0.75rem 1.25rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--ink);
-  color: var(--white);
+  color: var(--bg);
   font-weight: 600;
   translate: -50% 0;
   transition:
@@ -1420,10 +2139,23 @@ dialog .day-name {
 
 /* Sign in */
 .welcome {
+  --side: 3rem;
+  /* The footer's height, so the picture fits between it and the header */
+  --foot: 3.75rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: var(--header) 1fr auto;
   min-height: 100dvh;
   font-size: 1rem;
+  /* Carries the picture's floor on down beside a long form */
+  background: linear-gradient(var(--board) 0 0) 0 0 / 50% 100% no-repeat;
+}
+.landing-bar .brand {
+  align-self: center;
+}
+.welcome > .landing-bar {
+  grid-column: 1 / -1;
+  background: var(--surface);
 }
 .welcome :is(h1, .button, .brand) {
   font-weight: 600;
@@ -1439,16 +2171,18 @@ dialog .day-name {
 }
 .lobby {
   position: sticky;
-  top: 0;
+  top: var(--header);
+  align-self: start;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  height: 100dvh;
+  height: calc(100dvh - var(--header) - var(--foot));
+  min-height: 34rem;
   padding: 0 3rem;
   /* The floor, with its painted line */
-  border-bottom: 5rem solid var(--navy);
-  background: var(--yellow);
+  border-bottom: 5rem solid var(--board);
+  background: var(--accent-soft);
 }
 .lobby::after {
   content: "";
@@ -1457,16 +2191,16 @@ dialog .day-name {
   bottom: -2.875rem;
   left: 0;
   height: 0.75rem;
-  background: var(--yellow);
+  background: var(--board-line);
 }
 .lobby dl {
   position: relative;
   margin-top: 3rem;
   padding: 0.5rem 1.5rem;
-  border-radius: 4px;
-  background: var(--navy);
-  box-shadow: 10px 10px 0 #eab020;
-  color: var(--white);
+  border-radius: 8px;
+  background: var(--board);
+  box-shadow: 10px 10px 0 var(--wall-shade);
+  color: #fff;
 }
 .lobby dl::before,
 .lobby dl::after {
@@ -1476,7 +2210,7 @@ dialog .day-name {
   left: 12%;
   width: 6px;
   height: 3rem;
-  background: var(--navy);
+  background: var(--board);
 }
 .lobby dl::after {
   right: 12%;
@@ -1486,7 +2220,7 @@ dialog .day-name {
   padding: 0.75rem 0;
 }
 .lobby dl div + div {
-  border-top: 1.5px solid var(--navy-light);
+  border-top: 1.5px solid rgb(255 255 255 / 0.2);
 }
 .lobby dt {
   font-size: 1.125rem;
@@ -1496,22 +2230,86 @@ dialog .day-name {
   flex: 0 1 auto;
   min-height: 0;
 }
-.welcome-side {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 2rem 3rem;
-}
 .welcome main {
   display: grid;
-  flex: 1;
   align-items: center;
   justify-items: center;
-  padding: 2rem 0;
+  min-width: 0;
+  padding: 2.5rem 3rem;
 }
 .welcome form {
   width: 100%;
-  max-width: 27rem;
+  max-width: 30rem;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.08);
+}
+.welcome form .hint {
+  margin-top: 0.25rem;
+}
+.step {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  border: 0;
+}
+.step[hidden] {
+  display: none;
+}
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.steps p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.steps strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.steps span {
+  height: 0.375rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+.steps span[data-done] {
+  background: var(--accent);
+}
+.step-buttons {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+}
+.welcome-other {
+  text-align: center;
+}
+.password {
+  position: relative;
+}
+.password input:not([type="checkbox"], [type="radio"]) {
+  padding-right: 3rem;
+}
+/* The browser's own eye would sit beside ours */
+.password input::-ms-reveal {
+  display: none;
+}
+.password button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+}
+.password button:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 52rem) {
@@ -1522,56 +2320,109 @@ dialog .day-name {
     display: block;
     padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
   }
-  .sign {
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    height: auto;
-    padding: 0.625rem 0;
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .sign .brand,
-  .account {
-    padding: 0 1rem;
-  }
-  .sign .brand {
+  .header .brand {
     gap: 0.5rem;
-    padding-right: 0;
+    padding: 0 0 0 1rem;
     font-size: clamp(0.9375rem, 4.6vw, 1.0625rem);
   }
-  .sign .brand img {
+  .header .logo {
     width: 1.75rem;
     height: 1.75rem;
   }
-  .account {
-    margin: 0;
-  }
-  .account > span {
+  .header-greeting,
+  .header-account > span:last-child {
     display: none;
   }
-  .sign nav {
+  .header-tools {
+    padding-right: 1rem;
+  }
+  .header-account {
+    padding: 0;
+  }
+  .header-account:hover {
+    background: none;
+  }
+  .header-panel {
+    right: 1rem;
+  }
+  .sign {
     position: fixed;
     inset: auto 0 0;
     z-index: 5;
     display: flex;
+    height: auto;
     overflow-x: auto;
-    padding-bottom: env(safe-area-inset-bottom);
-    background: var(--navy);
+    gap: 0;
+    padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    background: var(--surface);
   }
-  /* Patients can book from the appointments page, which leaves more room for the rest. */
-  .sign nav a[href="/book"] {
+  .sign-group {
+    display: contents;
+  }
+  .sign-group p,
+  .sign .in-more {
     display: none;
   }
-  .sign nav a {
+  .more-menu:popover-open {
+    display: block;
+    inset: auto 0.5rem calc(4.25rem + env(safe-area-inset-bottom)) auto;
+  }
+  .sign button {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .sign button:not(.active) {
+    background: none;
+  }
+  .sign-group svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .sign :is(a, button) {
+    color: var(--muted);
+    font-weight: 600;
     flex: 1 0 auto;
     flex-direction: column;
     gap: 0.125rem;
-    padding: 0.5rem 0.125rem;
+    padding: 0.3125rem 0.125rem;
     font-size: clamp(0.75rem, 3.3vw, 0.9375rem);
+  }
+  .sign :is(a, button).active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .sign a:hover svg {
+    background: none;
   }
   .page {
     padding: 1.5rem 1rem 2rem;
+  }
+  .footer {
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem 1rem;
+    text-align: center;
+  }
+  .footer nav {
+    justify-content: center;
+  }
+  /* Large enough to tap */
+  .theme-open,
+  .header-bell,
+  .header-account .avatar {
+    width: 2.5rem;
+    height: 2.5rem;
   }
   .day {
     grid-template-columns: 1fr;
@@ -1596,10 +2447,13 @@ dialog .day-name {
     position: static;
   }
   .assistant {
-    min-height: calc(100dvh - 11.5rem);
+    min-height: calc(100dvh - var(--header) - 7.75rem);
   }
   .composer {
-    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    bottom: calc(3.625rem + env(safe-area-inset-bottom));
+  }
+  .chat > div:last-child {
+    scroll-margin-bottom: 17rem;
   }
   .readings li {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1617,19 +2471,20 @@ dialog .day-name {
     max-width: calc(100vw - 2rem);
   }
   .welcome {
-    grid-template-columns: 1fr;
+    --side: 1rem;
+    --foot: 6rem;
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
   }
   .lobby {
     display: none;
   }
-  .welcome-side {
-    padding: 0.875rem 1.25rem 2rem;
-  }
   .welcome main {
     align-items: start;
+    padding: 1.5rem 1rem 2rem;
   }
   .welcome form {
-    max-width: none;
+    padding: 1.5rem 1.25rem;
   }
 }
 
@@ -1691,12 +2546,10 @@ dialog .entry-side {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 22rem) {
-  .account svg {
-    display: none;
-  }
-}
 @media print {
+  :root:root {
+    color-scheme: light;
+  }
   body {
     visibility: hidden;
   }
@@ -1749,15 +2602,49 @@ html:has(.landing) {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem var(--side);
+  height: var(--header);
+  padding: 0 var(--side);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+.landing-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* As tall as the Colour button beside it */
+.landing-tools {
+  gap: 0.5rem;
+}
+.landing-tools .button {
+  display: flex;
+  align-items: center;
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+}
+.landing .status {
+  padding: 0.125rem 0.75rem;
+  border-radius: 1rem;
+}
+.price-tags {
+  overflow: hidden;
+  border-radius: 10px;
 }
 .arrival {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 3rem;
   padding: 0 var(--side);
-  background: var(--yellow);
-  color: var(--navy);
+  /* Faint wall tiles */
+  background:
+    linear-gradient(var(--tile) 1px, transparent 1px) 0 0 / 3rem 3rem,
+    linear-gradient(90deg, var(--tile) 1px, transparent 1px) 0 0 / 3rem 3rem;
+  --tile: color-mix(in oklab, var(--line) 55%, transparent);
 }
 .arrival-text {
   align-self: center;
@@ -1768,6 +2655,9 @@ html:has(.landing) {
   font-size: clamp(1.875rem, 3.5vw, 2.625rem);
   line-height: 1.12;
   letter-spacing: -0.02em;
+}
+.arrival h1 span {
+  color: var(--accent);
 }
 .arrival-text > p {
   max-width: 30rem;
@@ -1784,16 +2674,17 @@ html:has(.landing) {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1.5rem;
+  min-width: 0;
 }
 .hanging-sign {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin-top: 3rem;
-  border-radius: 4px;
-  background: var(--navy);
-  box-shadow: 10px 10px 0 #eab020;
+  border-radius: 8px;
+  background: var(--board);
+  box-shadow: 10px 10px 0 var(--wall-shade);
 }
 /* The rods that hold the sign */
 .hanging-sign::before,
@@ -1804,7 +2695,7 @@ html:has(.landing) {
   left: 12%;
   width: 6px;
   height: 3rem;
-  background: var(--navy);
+  background: var(--board);
 }
 .hanging-sign::after {
   right: 12%;
@@ -1815,21 +2706,27 @@ html:has(.landing) {
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  color: var(--white);
+  color: #fff;
   font-size: 1.0625rem;
   font-weight: 500;
   text-decoration: none;
 }
 .hanging-sign a:hover {
-  background: var(--navy-light);
+  background: rgb(255 255 255 / 0.12);
+}
+.hanging-sign a[data-shown] {
+  background: rgb(255 255 255 / 0.16);
+}
+.hanging-sign a {
+  transition: background 0.3s;
 }
 .hanging-sign svg {
   width: 1.5rem;
   height: 1.5rem;
   padding: 0.2rem;
   border-radius: 3px;
-  background: var(--yellow);
-  color: var(--navy);
+  background: var(--board-line);
+  color: var(--board);
 }
 .corridor {
   display: block;
@@ -1838,8 +2735,8 @@ html:has(.landing) {
 }
 .route {
   padding: 3rem var(--side) 4rem;
-  background: var(--navy);
-  color: var(--white);
+  background: var(--board);
+  color: #fff;
 }
 .route ol {
   position: relative;
@@ -1858,7 +2755,7 @@ html:has(.landing) {
   left: calc(-1 * var(--side));
   width: 100vw;
   height: 0.75rem;
-  background: var(--yellow);
+  background: var(--board-line);
 }
 .route li {
   position: relative;
@@ -1872,9 +2769,9 @@ html:has(.landing) {
   width: 2rem;
   height: 2rem;
   box-sizing: border-box;
-  border: 0.5rem solid var(--yellow);
+  border: 0.5rem solid var(--board-line);
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--board);
 }
 .route li p {
   margin-top: 0.375rem;
@@ -1897,7 +2794,7 @@ html:has(.landing) {
   padding: 1.125rem 0;
 }
 .counter {
-  background: var(--blue-pale);
+  background: var(--accent-soft);
 }
 .price-tags div {
   display: flex;
@@ -1905,11 +2802,11 @@ html:has(.landing) {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  background: var(--white);
+  background: var(--surface);
 }
 .price-tags .lower {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .price-tags dt {
   font-weight: 500;
@@ -1930,7 +2827,7 @@ html:has(.landing) {
   width: 2.5rem;
   height: 2.5rem;
   margin-bottom: 0.75rem;
-  color: var(--navy);
+  color: var(--accent);
 }
 .help-desk {
   display: grid;
@@ -1938,8 +2835,7 @@ html:has(.landing) {
   gap: 2rem 4.5rem;
   align-items: center;
   padding: 4.5rem var(--side);
-  background: var(--yellow);
-  color: var(--navy);
+  background: var(--accent-soft);
 }
 .help-desk p {
   margin-top: 0.75rem;
@@ -1947,8 +2843,8 @@ html:has(.landing) {
 .help-desk li {
   width: fit-content;
   padding: 0.75rem 1.125rem;
-  border-radius: 4px;
-  background: var(--white);
+  border-radius: 8px;
+  background: var(--surface);
   font-weight: 500;
 }
 .help-desk li + li {
@@ -1960,8 +2856,8 @@ html:has(.landing) {
   align-items: center;
   gap: 0.75rem 2.5rem;
   padding: 2rem var(--side);
-  background: var(--navy);
-  color: var(--white);
+  background: var(--board);
+  color: #fff;
 }
 .landing-foot .brand {
   margin-right: auto;
@@ -1969,7 +2865,15 @@ html:has(.landing) {
 .landing-foot a {
   color: inherit;
 }
+@media (max-width: 72rem) {
+  .landing-tools .button {
+    height: 2.25rem;
+  }
+}
 @media (max-width: 52rem) {
+  .landing-tools .button {
+    height: 2.5rem;
+  }
   .arrival {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -2032,5 +2936,249 @@ html:has(.landing) {
 @media (prefers-reduced-motion: reduce) {
   html:has(.landing) {
     scroll-behavior: auto;
+  }
+}
+/* Room for the logo beside the buttons on phones */
+@media (max-width: 30rem) {
+  .header-tools {
+    gap: 0.375rem;
+  }
+  .header .brand,
+  .landing-bar .brand {
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  .landing-bar .logo {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .landing-bar,
+  .landing-tools {
+    gap: 0.5rem;
+  }
+  .landing-tools .button {
+    padding-inline: 0.75rem;
+  }
+}
+/* The narrowest phones only have room for the logo. Its name is still read out. */
+@media (max-width: 23rem) {
+  .header .brand,
+  .landing-bar .brand {
+    font-size: 0;
+  }
+}
+@media (max-width: 40rem) {
+  .chat-start > .logo,
+  .reply > .logo {
+    display: none;
+  }
+  .reply {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reply > * {
+    grid-column: 1;
+  }
+  .chat-idea {
+    min-height: 3.25rem;
+    padding-block: 0.625rem;
+  }
+}
+
+/* The moving pictures on the home page */
+.carousel {
+  min-width: 0;
+}
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.carousel-track > div {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+.carousel-bar button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+}
+.carousel-bar > button:hover {
+  background: var(--accent-soft);
+}
+.carousel-dots {
+  display: flex;
+}
+.carousel-dots button {
+  width: 1.5rem;
+}
+.carousel-dots button::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 1rem;
+  background: var(--control);
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+.carousel-dots button[aria-current] {
+  width: 2.25rem;
+}
+.carousel-dots button[aria-current]::before {
+  width: 1.625rem;
+  background: var(--accent);
+}
+
+/* The chatbot on the home page */
+.bot {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 7;
+  display: grid;
+  justify-items: end;
+  gap: 0.75rem;
+}
+.bot-open {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0 1.125rem;
+  border: 2px solid var(--surface);
+  border-radius: 2rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 0.25);
+}
+.bot-open:hover {
+  background: var(--accent-strong);
+}
+.bot-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(23rem, calc(100vw - 2rem));
+  height: min(32rem, calc(100dvh - var(--header) - 6.5rem));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.28);
+}
+.bot-panel > header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.bot-panel > header > div {
+  flex: 1;
+}
+.bot-panel h2 {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+}
+.bot-panel header p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.bot-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.bot-messages .said {
+  align-self: flex-end;
+}
+.bot-messages .bubble {
+  max-width: 90%;
+}
+.bot-messages .bubble a {
+  display: inline-block;
+  margin-top: 0.375rem;
+  font-weight: 600;
+}
+.bot-messages .guide-sources {
+  margin-top: 0.625rem;
+}
+.bot-messages .guide-sources h3 {
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.bot-suggestions {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.bot-suggestions button {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--accent-mid);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 550;
+  text-align: left;
+}
+.bot-suggestions button:hover {
+  background: var(--accent-soft);
+}
+.bot-panel form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.bot-panel form input {
+  width: 100%;
+  min-width: 0;
+}
+.bot-panel form .hint {
+  grid-column: 1 / -1;
+}
+.bot-panel form .button {
+  display: grid;
+  place-items: center;
+  padding: 0 0.875rem;
+}
+/* Lets the last lines of the page scroll clear of the button */
+.landing-foot {
+  padding-bottom: 5.5rem;
+}
+@media (max-width: 52rem) {
+  .carousel-bar button {
+    height: 2.5rem;
+  }
+  .carousel-bar > button {
+    width: 2.5rem;
+  }
+  .bot {
+    right: 1rem;
+    bottom: 1rem;
   }
 }

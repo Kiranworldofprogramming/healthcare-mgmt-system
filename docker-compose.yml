@@ -248,6 +248,7 @@ services:
             - RAG_DB_PASSWORD=${RAG_DB_PASSWORD:-}
             - RAG_AI=openai
             - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+            - RAG_VISITORS_PER_DAY=${RAG_VISITORS_PER_DAY:-100}
         restart: always
 
     rag-db:

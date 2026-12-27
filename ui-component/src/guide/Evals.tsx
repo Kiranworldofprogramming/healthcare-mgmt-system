@@ -110,11 +110,11 @@ export default function Evals() {
             </p>
           )}
           {report && (
-            <section className="guide-result">
+            <section className="guide-result card">
               <div className="slip-head">
                 <div>
                   <h2>Latest result</h2>
-                  <p>{dateAndTime(report.finishedAt)}</p>
+                  <p className="card-meta">{dateAndTime(report.finishedAt)}</p>
                 </div>
                 <span className="status" data-guide={report.passed ? "passed" : "failed"}>
                   {report.passed ? "All passed" : "Some failed"}
@@ -153,14 +153,16 @@ export default function Evals() {
             )}
             <ul className="slips">
               {cases.map((c) => (
-                <li key={c.id}>
-                  <strong>{c.question}</strong>
-                  <p>
-                    {c.sourceId
-                      ? `From ${documents.find((d) => d.id === c.sourceId)?.title ?? "a document"}`
-                      : "Must not be answered"}
-                    {c.expectedText && `, with the words "${c.expectedText}"`}
-                  </p>
+                <li key={c.id} className="card">
+                  <div>
+                    <strong>{c.question}</strong>
+                    <p className="card-meta">
+                      {c.sourceId
+                        ? `From ${documents.find((d) => d.id === c.sourceId)?.title ?? "a document"}`
+                        : "Must not be answered"}
+                      {c.expectedText && `, with the words "${c.expectedText}"`}
+                    </p>
+                  </div>
                   <div className="row-actions">
                     <button
                       disabled={busy}

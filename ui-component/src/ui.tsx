@@ -20,6 +20,16 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   ) : null;
 }
 
+/** The hospital's cross, in the chosen colour. */
+export function Logo() {
+  return (
+    <svg className="logo" viewBox="0 0 32 32" aria-hidden>
+      <rect width="32" height="32" rx="8" />
+      <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" />
+    </svg>
+  );
+}
+
 /** A person's initials. The name is always written beside it. */
 export function Avatar({
   person,

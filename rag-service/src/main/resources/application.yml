@@ -52,3 +52,8 @@ hospital:
 rag:
   # From 0 to 1. Raise it if answers use unrelated text, lower it if good documents are missed.
   min-similarity: ${RAG_MIN_SIMILARITY:0.4}
+  # Questions from the home page, by everyone who has not signed in together. Each one costs a few AI
+  # requests. A day's limit of 0 turns them off.
+  visitors:
+    per-minute: ${RAG_VISITORS_PER_MINUTE:10}
+    per-day: ${RAG_VISITORS_PER_DAY:100}

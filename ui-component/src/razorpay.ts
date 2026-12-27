@@ -1,4 +1,5 @@
 import type { Checkout, OnlineMethod } from "./types";
+import { getTheme } from "./theme";
 
 // Razorpay's checkout must be loaded from their address. It collects the card or UPI details itself,
 // so they never pass through this app.
@@ -69,7 +70,7 @@ export async function openRazorpay({ publicKey, orderId, bill }: Checkout, metho
           preferences: { show_default_blocks: false },
         },
       },
-      theme: { color: "#14305f" },
+      theme: { color: getTheme().color },
       // Either way, the caller asks the server what really happened.
       handler: () => resolve(),
       modal: { ondismiss: () => resolve() },

@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { FileText, FileUp } from "lucide-react";
 import { api } from "../api";
 import { plural } from "../format";
 import { useAction, useLoad } from "../hooks";
 import type { DataResult, SampleFormat } from "../types";
-import { ErrorNote, Field, Loaded, useToast } from "../ui";
+import { ErrorNote, Loaded, useToast } from "../ui";
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
@@ -31,13 +32,21 @@ function summary(result: DataResult) {
   return result.skipped > 0 ? `${added}, ${result.skipped} already there` : added;
 }
 
+const sizeLabel = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
 function Results({ results }: { results: DataResult[] }) {
   return (
-    <section aria-label="Result" role="status">
+    <section className="data-results" aria-label="Result" role="status">
       <ul className="slips">
         {results.map((r, i) => (
-          <li key={i}>
-            <div className="slip-head">
+          <li key={i} className="card">
+            <div className="card-head">
+              <span className="avatar">
+                <FileText aria-hidden />
+              </span>
               <div>
                 <h2>{r.fileName}</h2>
                 <p>{summary(r)}</p>
@@ -69,17 +78,18 @@ export default function Data() {
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState(formats[0]);
   const [results, setResults] = useState<DataResult[] | null>(null);
+  const filesId = useId();
   const form = useRef<HTMLFormElement>(null);
 
   return (
-    <>
+    <div className="directory data">
       <div className="page-head">
         <h1>Load data</h1>
       </div>
 
       <form
         ref={form}
-        className="data-upload"
+        className="card form-card data-upload"
         onSubmit={(e) => {
           e.preventDefault();
           setResults(null);
@@ -99,18 +109,39 @@ export default function Data() {
           });
         }}
       >
-        <p>
+        <p className="card-meta">
           Add many records at once, such as sample data for a demo. Records that are already there are never
           changed. Loaded records cannot be removed together, so use a test system for made-up data.
         </p>
-        <Field
-          label="Files"
-          type="file"
-          accept={ACCEPTED}
-          multiple
-          onChange={(e) => setFiles([...(e.target.files ?? [])])}
-          hint="Excel, CSV, TSV, JSON, JSON Lines, YAML, Markdown or XML. Choose one or more. They are recognised by their column names and loaded in the right order."
-        />
+        {/* The real file input covers the whole box, so clicking, dropping and the keyboard all work */}
+        <div className="drop">
+          <FileUp aria-hidden />
+          <label htmlFor={filesId}>Choose files, or drop them here</label>
+          <p className="hint">Excel, CSV, TSV, JSON, JSON Lines, YAML, Markdown or XML, up to 2 MB each</p>
+          <input
+            id={filesId}
+            type="file"
+            required
+            accept={ACCEPTED}
+            multiple
+            aria-describedby={`${filesId}-hint`}
+            onChange={(e) => setFiles([...(e.target.files ?? [])])}
+          />
+        </div>
+        {files.length > 0 && (
+          <ul className="data-files" aria-label="Chosen files">
+            {files.map((f, i) => (
+              <li key={i}>
+                <FileText aria-hidden />
+                <strong>{f.name}</strong>
+                <span>{sizeLabel(f.size)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="hint" id={`${filesId}-hint`}>
+          Choose one or more. They are recognised by their column names and loaded in the right order.
+        </p>
         <ErrorNote>{upload.error}</ErrorNote>
         <button className="button primary" disabled={upload.busy}>
           {upload.busy ? "Loading…" : "Load files"}
@@ -121,7 +152,7 @@ export default function Data() {
 
       <section className="guide-section">
         <h2>What you can load</h2>
-        <p>
+        <p className="card-meta">
           Every format uses the same column names. A workbook can have a sheet for each of these. JSON, YAML,
           XML and Markdown files can hold several of them too.
         </p>
@@ -149,40 +180,44 @@ export default function Data() {
         <ErrorNote>{sample.error}</ErrorNote>
         <Loaded {...kinds}>
           {(all) => (
-            <ol className="slips">
-              {all.map((kind) => (
-                <li key={kind.name}>
-                  <div className="slip-head">
+            <ol className="plates data-kinds">
+              {all.map((kind, i) => (
+                <li key={kind.name} className="card">
+                  <div className="card-head">
+                    <span className="avatar" aria-hidden>
+                      {i + 1}
+                    </span>
                     <div>
                       <h3>{kind.name}</h3>
                       <p>{kind.about}</p>
                     </div>
-                    <button
-                      className="button"
-                      disabled={sample.busy}
-                      aria-label={`Download the ${kind.name} sample`}
-                      onClick={() => sample.run(() => api.downloadSample(kind.name, format))}
-                    >
-                      Sample
-                    </button>
                   </div>
                   <details>
-                    <summary>See its columns</summary>
+                    <summary>See its {plural(kind.columns.length, "column")}</summary>
                     <dl className="data-columns">
                       {kind.columns.map((c) => (
-                        <div key={c.name} style={{ display: "contents" }}>
+                        <div key={c.name}>
                           <dt>{c.name}</dt>
                           <dd>{[c.help, !c.required && "Can be blank"].filter(Boolean).join(". ")}</dd>
                         </div>
                       ))}
                     </dl>
                   </details>
+                  <div className="row-actions">
+                    <button
+                      disabled={sample.busy}
+                      aria-label={`Download the ${kind.name} sample`}
+                      onClick={() => sample.run(() => api.downloadSample(kind.name, format))}
+                    >
+                      Download sample
+                    </button>
+                  </div>
                 </li>
               ))}
             </ol>
           )}
         </Loaded>
       </section>
-    </>
+    </div>
   );
 }

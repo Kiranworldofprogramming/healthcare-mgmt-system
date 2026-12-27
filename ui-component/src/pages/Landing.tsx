@@ -1,12 +1,27 @@
+import { useState } from "react";
 import { ArrowDown, Banknote, CreditCard, Smartphone } from "lucide-react";
 import { Link } from "react-router";
 import Corridor from "../Corridor";
+import Carousel from "../home/Carousel";
+import ChatBot from "../home/ChatBot";
+import { Appointment, Payment, Pharmacy, Report } from "../home/Scenes";
+import ThemePicker from "../ThemePicker";
+import { Logo } from "../ui";
 
 const directions = [
   { to: "#appointments", label: "Appointments" },
   { to: "#reports", label: "Reports explained" },
   { to: "#pharmacy", label: "Pharmacy" },
   { to: "#payments", label: "Payments" },
+];
+
+// After the first one, the pictures follow the order of the sign above them.
+const slides = [
+  { name: "the waiting area", picture: <Corridor /> },
+  { name: "appointments", picture: <Appointment /> },
+  { name: "reports explained", picture: <Report /> },
+  { name: "the pharmacy", picture: <Pharmacy /> },
+  { name: "payments", picture: <Payment /> },
 ];
 
 const steps = [
@@ -36,21 +51,27 @@ const questions = [
 ];
 
 export default function Landing() {
+  const [slide, setSlide] = useState(0);
   return (
     <div className="landing">
       <header className="landing-bar">
         <p className="brand">
-          <img src="/icon.svg" alt="" /> Smart Healthcare
+          <Logo /> Smart Healthcare
         </p>
-        <Link className="button" to="/login">
-          Sign in
-        </Link>
+        <div className="landing-tools">
+          <ThemePicker />
+          <Link className="button primary" to="/login">
+            Sign in
+          </Link>
+        </div>
       </header>
 
       <main>
         <section className="arrival">
           <div className="arrival-text">
-            <h1>Your hospital visit, from booking to bill</h1>
+            <h1>
+              Your hospital visit, <span>from booking to bill</span>
+            </h1>
             <p>
               Book a doctor, have your reports explained, and see your prescriptions and payments in
               one account.
@@ -66,13 +87,13 @@ export default function Landing() {
           </div>
           <div className="arrival-scene">
             <nav className="hanging-sign" aria-label="On this page">
-              {directions.map(({ to, label }) => (
-                <a key={to} href={to}>
+              {directions.map(({ to, label }, i) => (
+                <a key={to} href={to} data-shown={slide === i + 1 || undefined}>
                   <ArrowDown aria-hidden /> {label}
                 </a>
               ))}
             </nav>
-            <Corridor />
+            <Carousel slides={slides} onChange={setSlide} />
           </div>
         </section>
 
@@ -164,7 +185,7 @@ export default function Landing() {
         <section className="help-desk">
           <div>
             <h2>Questions? Ask the hospital guide</h2>
-            <p>Once you sign in, it answers from the hospital's own documents and names the page.</p>
+            <p>Ask in the chat on this page. It answers from the hospital's own documents and names the page.</p>
             <div className="actions">
               <Link className="button primary" to="/register">
                 Create a patient account
@@ -184,7 +205,7 @@ export default function Landing() {
 
       <footer className="landing-foot">
         <p className="brand">
-          <img src="/icon.svg" alt="" /> Smart Healthcare
+          <Logo /> © {new Date().getFullYear()} Smart Healthcare
         </p>
         <p>
           Doctors and front desk staff: <Link to="/login">sign in</Link>
@@ -193,6 +214,7 @@ export default function Landing() {
           Emergency: <a href="tel:112">112</a>
         </p>
       </footer>
+      <ChatBot />
     </div>
   );
 }

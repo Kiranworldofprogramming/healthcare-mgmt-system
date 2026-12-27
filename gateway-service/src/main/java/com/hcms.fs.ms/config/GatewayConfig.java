@@ -4,11 +4,17 @@ import com.hcms.fs.ms.filter.AuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.GatewayFilterSpec;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
+import org.springframework.cloud.gateway.route.builder.UriSpec;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 
-/** Sends each path to its service. Every route except sign-in and sign-up needs a login token. */
+/**
+ * Sends each path to its service. Every route needs a login token, except sign-in, sign-up and the home
+ * page's questions to the hospital guide.
+ */
 @Configuration
 public class GatewayConfig {
 
@@ -36,6 +42,10 @@ public class GatewayConfig {
         add(routes, "payment", "/api/v1/payments/**", payment, authentication);
         add(routes, "pharmacy", "/api/v1/pharmacy/**", pharmacy, authentication);
         add(routes, "ai", "/api/v1/ai/**", ai, authentication);
+        // Before the rest of the guide, which needs a token. rag-service limits these questions itself.
+        routes.route("rag-visitors", r -> r.path("/api/v1/rag/visitors/ask").and().method(HttpMethod.POST)
+                .filters(f -> filters(f, "rag", open))
+                .uri(rag));
         add(routes, "rag", "/api/v1/rag/**", rag, authentication);
         add(routes, "data", "/api/v1/data/**", data, authentication);
         return routes.build();
@@ -44,12 +54,15 @@ public class GatewayConfig {
     private static void add(
             RouteLocatorBuilder.Builder routes, String name, String path, String uri, GatewayFilter access) {
         routes.route(name + "-service", r -> r.path(path)
-                .filters(f -> f
-                        .filter(access)
-                        // The services add these headers too, and browsers refuse duplicates.
-                        .dedupeResponseHeader(
-                                "Access-Control-Allow-Origin Access-Control-Allow-Credentials", "RETAIN_FIRST")
-                        .circuitBreaker(c -> c.setName(name).setFallbackUri("forward:/fallback/" + name)))
+                .filters(f -> filters(f, name, access))
                 .uri(uri));
+    }
+
+    private static UriSpec filters(GatewayFilterSpec f, String name, GatewayFilter access) {
+        return f.filter(access)
+                // The services add these headers too, and browsers refuse duplicates.
+                .dedupeResponseHeader(
+                        "Access-Control-Allow-Origin Access-Control-Allow-Credentials", "RETAIN_FIRST")
+                .circuitBreaker(c -> c.setName(name).setFallbackUri("forward:/fallback/" + name));
     }
 }

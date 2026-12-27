@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { api, type GuideTurn } from "../api";
 import { useAction } from "../hooks";
 import type { GuideAnswer } from "../types";
-import { ErrorNote } from "../ui";
+import { ErrorNote, Logo } from "../ui";
 import Checks from "./Checks";
 
 const HISTORY = 6;
@@ -18,19 +19,29 @@ const examples = [
 
 function Answer({ answer }: { answer: GuideAnswer }) {
   return (
-    <div className="answer">
-      <p>{answer.text}</p>
-      {answer.sources.length > 0 && (
-        <p className="guide-sources">
-          Documents read: {answer.sources.map((s) => `${s.title}, page ${s.page}`).join("; ")}
-        </p>
-      )}
-      {answer.checks.length > 0 && (
-        <details>
-          <summary>{answer.answered ? "How this was checked" : "Why there is no answer"}</summary>
-          <Checks checks={answer.checks} />
-        </details>
-      )}
+    <div className="answer reply">
+      <Logo />
+      <div className="bubble guide-answer">
+        <p>{answer.text}</p>
+        {answer.sources.length > 0 && (
+          <div className="guide-sources">
+            <h3>Documents read</h3>
+            <ul>
+              {answer.sources.map((s) => (
+                <li key={`${s.title} ${s.page}`}>
+                  <FileText aria-hidden /> {s.title}, page {s.page}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {answer.checks.length > 0 && (
+          <details>
+            <summary>{answer.answered ? "How this was checked" : "Why there is no answer"}</summary>
+            <Checks checks={answer.checks} />
+          </details>
+        )}
+      </div>
     </div>
   );
 }
@@ -44,7 +55,7 @@ export default function Ask() {
 
   useEffect(() => {
     if (chat.length > 0 || busy) end.current?.scrollIntoView({ block: "nearest" });
-  }, [chat, busy, error]);
+  }, [chat, busy]);
 
   const ask = (question: string) =>
     run(async () => {
@@ -71,12 +82,19 @@ export default function Ask() {
       <div className="chat" aria-live="polite">
         {chat.length === 0 && !busy && (
           <div className="chat-start">
+            <Logo />
+            <h2>What do you want to know?</h2>
             <p>Ask about the hospital. Every answer comes from its own documents.</p>
-            {examples.map((example) => (
-              <button key={example} className="button" onClick={() => ask(example)}>
-                {example}
-              </button>
-            ))}
+            <ul>
+              {examples.map((example) => (
+                <li key={example}>
+                  <button className="chat-idea" onClick={() => ask(example)}>
+                    <span>{example}</span>
+                    <ArrowUpRight aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         {chat.map((exchange, i) => (
@@ -88,10 +106,12 @@ export default function Ask() {
         {busy && (
           <>
             <div className="said">{asking}</div>
-            <p className="loading">Searching the documents and checking the answer…</p>
+            <div className="answer reply">
+              <Logo />
+              <p className="bubble thinking">Searching the documents and checking the answer…</p>
+            </div>
           </>
         )}
-        <ErrorNote>{error}</ErrorNote>
         <div ref={end} />
       </div>
       <form
@@ -101,6 +121,8 @@ export default function Ask() {
           if (!busy && text.trim()) void ask(text.trim());
         }}
       >
+        {/* Here rather than in the chat, so it is always in view */}
+        <ErrorNote>{error}</ErrorNote>
         <div className="composer-row">
           <textarea
             aria-label="Question"

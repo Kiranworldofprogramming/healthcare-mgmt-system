@@ -4,8 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#14305f" />
     <title>Smart Healthcare</title>
+    <script>
+      // Use the saved colour and look before anything is drawn. src/theme.ts saves them.
+      try {
+        const saved = JSON.parse(localStorage.getItem("hospital-theme") || "{}");
+        if (saved.color) document.documentElement.style.setProperty("--pick", saved.color);
+        if (saved.mode) document.documentElement.dataset.mode = saved.mode;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

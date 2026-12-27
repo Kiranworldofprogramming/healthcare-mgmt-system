@@ -35,6 +35,11 @@ If the gateway runs somewhere else, copy `.env.example` to `.env` and change `BA
 
 - **Assistant:** `ai-service` must be running and have an AI key. See `README-ai.md`.
 - **Guide:** `rag-service` must be running. See `README-rag.md`.
+- **Home page chat:** answers about emergencies, symptoms and this website are prepared
+  (`src/home/answers.ts`). Other questions go to the guide without a login, which answers them only from
+  documents marked "Everyone". All visitors together may ask 100 questions a day
+  (`RAG_VISITORS_PER_DAY` in `.env`, 0 turns them off), and `nginx.conf` slows each address to about 10 a
+  minute. Behind another proxy, set `real_ip_header` there, or all visitors count as one address.
 - **Pharmacy:** `pharmacy-service` and `payment-service` must be running. See `README-pharmacy.md`.
 - **Payments:** `payment-service` must be running. See the README next to that folder.
 
@@ -53,10 +58,15 @@ src/api.ts               Every call to the backend
 src/auth.tsx             Login and who is signed in
 src/App.tsx              Pages for each role
 src/AppointmentBook.tsx  Appointment list and its actions
+src/Layout.tsx           The side menu's links for each role, and the phone menu
+src/Header.tsx           Greeting, alerts and account menu
+src/Footer.tsx           The bottom of every page but the landing page
+src/theme.ts             The chosen colour and light or dark look, with ThemePicker.tsx
 src/PopCard.tsx          Cards that pop out when clicked
+src/home/                The home page's moving pictures and its chatbot (answers.ts has the answers)
 src/pages/               One file per page (People.tsx is Patients, and shares parts with Doctors)
 src/razorpay.ts          Opens Razorpay for card and UPI
 src/forms.tsx, ui.tsx    Shared forms and dialogs
-src/styles.css           All styling, with the colours at the top
+src/styles.css           All styling, with every shade worked out from one colour at the top
 nginx.conf               Serves the app in Docker and forwards /api to the gateway
 ```

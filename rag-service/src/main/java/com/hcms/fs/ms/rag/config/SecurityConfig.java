@@ -18,7 +18,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Accepts only requests with a valid login token from auth-service, and only from some roles. */
+/**
+ * Accepts only requests with a valid login token from auth-service, and only from some roles. The one
+ * exception is the visitors' question, which has its own limits.
+ */
 @Configuration
 public class SecurityConfig {
 
@@ -30,6 +33,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/rag/visitors/ask").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/rag/ask")
                         .hasAnyAuthority("ROLE_ADMIN", "ROLE_DOCTOR", "ROLE_PATIENT")
                         .requestMatchers("/api/v1/rag/documents/**", "/api/v1/rag/evals/**")

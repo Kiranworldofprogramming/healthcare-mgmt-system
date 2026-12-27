@@ -101,6 +101,27 @@ class GatewayTests {
         call("GET", "/api/v1/" + path, null).expectStatus().isUnauthorized();
     }
 
+    /** The guide is down in these tests, so 503 means that the request got past the login check. */
+    @Test
+    void visitorsCanAskTheGuide() {
+        call("POST", "/api/v1/rag/visitors/ask", null).expectStatus().isEqualTo(503);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "GET,  rag/visitors/ask",
+        "POST, rag/visitors/ask/more",
+        "POST, rag/visitors/../documents",
+        "POST, rag/visitors/ask/../../documents",
+        "POST, rag/visitors/ask%2F..%2F..%2Fdocuments",
+        "POST, rag/ask",
+        "POST, rag/documents",
+        "POST, rag/evals",
+    })
+    void visitorsCanDoNothingElseWithTheGuide(String method, String path) {
+        call(method, "/api/v1/" + path, null).expectStatus().isUnauthorized();
+    }
+
     @Test
     void refusesDamagedAndExpiredTokens() {
         call("GET", "/api/v1/doctor/all", "Bearer nonsense").expectStatus().isUnauthorized();

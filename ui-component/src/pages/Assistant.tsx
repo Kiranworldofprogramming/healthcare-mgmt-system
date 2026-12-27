@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, X } from "lucide-react";
+import { ArrowUpRight, CalendarPlus, FileText, Paperclip, Stethoscope, X } from "lucide-react";
 import { api } from "../api";
 import { useUser } from "../auth";
 import { NewLoginDialog } from "../forms";
 import { dateAndTime, fullName, plural } from "../format";
 import { useAction } from "../hooks";
 import type { ChatMessage, DocumentAnalysis, NewLogin, Proposal, User } from "../types";
-import { ErrorNote } from "../ui";
+import { ErrorNote, Logo } from "../ui";
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const HISTORY = 20;
@@ -94,7 +94,10 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
 
   return (
     <section className="proposal" aria-label={isDoctor ? "New doctor" : "New appointment"}>
-      <h3>{isDoctor ? "New doctor" : "New appointment"}</h3>
+      <h3>
+        {isDoctor ? <Stethoscope aria-hidden /> : <CalendarPlus aria-hidden />}
+        {isDoctor ? "New doctor" : "New appointment"}
+      </h3>
       <dl className="details">
         {rows.map(([label, value]) => (
           <div key={label}>
@@ -115,7 +118,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
         </div>
       )}
       {state !== "open" && (
-        <p className="status" role="status">
+        <p className="status" data-proposal={state} role="status">
           {state === "dismissed"
             ? "Discarded"
             : isDoctor
@@ -137,7 +140,7 @@ const flagLabels: Record<string, string> = {
 
 function AnalysisCard({ analysis: a }: { analysis: DocumentAnalysis }) {
   return (
-    <section className="analysis" aria-label="What the document says">
+    <section className="analysis bubble" aria-label="What the document says">
       {a.promptAttention && (
         <p className="error-note">
           <strong>Marked as urgent in the document:</strong> {a.promptAttention} Contact a doctor now.
@@ -218,7 +221,7 @@ export default function Assistant() {
 
   useEffect(() => {
     if (entries.length > 0) end.current?.scrollIntoView({ block: "nearest" });
-  }, [entries, busy, error]);
+  }, [entries, busy]);
 
   const removeFile = () => {
     setFile(null);
@@ -250,7 +253,7 @@ export default function Assistant() {
   const canSend = !busy && (file !== null || text.trim() !== "");
 
   return (
-    <div className="assistant">
+    <div className="assistant directory">
       <div className="page-head">
         <h1>Assistant</h1>
         {entries.length > 0 && (
@@ -263,14 +266,34 @@ export default function Assistant() {
       <div className="chat" aria-live="polite">
         {entries.length === 0 && (
           <div className="chat-start">
+            <Logo />
+            <h2>What do you need help with?</h2>
             <p>
               Ask about doctors and appointments, or attach a report or prescription to have it explained.
             </p>
-            {examples[role].map((example) => (
-              <button key={example} className="button" disabled={busy} onClick={() => send(example)}>
-                {example}
-              </button>
-            ))}
+            <ul>
+              <li>
+                <button
+                  className="chat-idea chat-attach"
+                  disabled={busy}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <FileText aria-hidden />
+                  <span>
+                    <strong>Explain a report or prescription</strong>
+                    PDF or photo, up to 8 MB
+                  </span>
+                </button>
+              </li>
+              {examples[role].map((example) => (
+                <li key={example}>
+                  <button className="chat-idea" disabled={busy} onClick={() => send(example)}>
+                    <span>{example}</span>
+                    <ArrowUpRight aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         {entries.map((entry, i) =>
@@ -284,12 +307,13 @@ export default function Assistant() {
               {entry.text && <p>{entry.text}</p>}
             </div>
           ) : (
-            <div className="answer" key={i}>
+            <div className="answer reply" key={i}>
+              <Logo />
               {entry.from === "document" ? (
                 <AnalysisCard analysis={entry.analysis} />
               ) : (
                 <>
-                  <p>{entry.text}</p>
+                  {entry.text && <p className="bubble">{entry.text}</p>}
                   {entry.proposals.map((proposal, j) => (
                     <ProposalCard key={j} proposal={proposal} />
                   ))}
@@ -299,9 +323,11 @@ export default function Assistant() {
           ),
         )}
         {busy && (
-          <p className="loading">{file ? "Reading the document…" : "Thinking…"}</p>
+          <div className="answer reply">
+            <Logo />
+            <p className="bubble thinking">{file ? "Reading the document…" : "Thinking…"}</p>
+          </div>
         )}
-        <ErrorNote>{error}</ErrorNote>
         <div ref={end} />
       </div>
 
@@ -312,6 +338,8 @@ export default function Assistant() {
           if (canSend) void send(text.trim());
         }}
       >
+        {/* Here rather than in the chat, so it is always in view */}
+        <ErrorNote>{error}</ErrorNote>
         {file && (
           <div className="composer-file">
             <Paperclip aria-hidden />

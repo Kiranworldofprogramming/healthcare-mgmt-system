@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FileText } from "lucide-react";
 import { api } from "../api";
 import { formValues } from "../forms";
 import { dateAndTime, plural } from "../format";
@@ -93,8 +94,11 @@ export default function Documents() {
               {documents.map((d) => {
                 const failed = d.checks.filter((c) => !c.passed);
                 return (
-                  <li key={d.id}>
-                    <div className="slip-head">
+                  <li key={d.id} className="card">
+                    <div className="card-head">
+                      <span className="avatar">
+                        <FileText aria-hidden />
+                      </span>
                       <div>
                         <h2>{d.title}</h2>
                         <p>
@@ -110,7 +114,7 @@ export default function Documents() {
                     {d.status === "CHECKING" && (
                       <p>Removing personal details and running the checks. This can take some minutes.</p>
                     )}
-                    <Checks checks={failed} />
+                    {failed.length > 0 && <Checks checks={failed} />}
                     {d.status === "READY" && (
                       <details>
                         <summary>See the {d.checks.length} checks it passed</summary>

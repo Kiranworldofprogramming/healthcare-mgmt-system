@@ -44,6 +44,16 @@ export const setSignedOutHandler = (handler: () => void) => {
   onSignedOut = handler;
 };
 
+const appointmentListeners = new Set<() => void>();
+/** Calls the listener after this app adds or changes an appointment. Returns how to stop. */
+export const onAppointmentsChanged = (listener: () => void) => {
+  appointmentListeners.add(listener);
+  return () => {
+    appointmentListeners.delete(listener);
+  };
+};
+const appointmentsChanged = () => appointmentListeners.forEach((listener) => listener());
+
 const UNREACHABLE =
   "Cannot reach the server. Check that the Spring Boot services are running, then try again.";
 
@@ -267,13 +277,15 @@ export const api = {
   doctorAppointments: (id: string) => appointments(`doctor/${id}`),
   patientAppointments: (id: string) => appointments(`patient/${id}`),
 
-  book: (patient: Pick<Patient, "id">, input: { doctorId: string; appointmentTime: string; notes: string }) =>
-    send("POST", "/v1/appointments/create", {
+  async book(patient: Pick<Patient, "id">, input: { doctorId: string; appointmentTime: string; notes: string }) {
+    await send("POST", "/v1/appointments/create", {
       ...input,
       patientId: patient.id,
       status: "PENDING",
       doctorComments: "",
-    }),
+    });
+    appointmentsChanged();
+  },
 
   /**
    * Changes the status of an appointment. The service overwrites the whole record without
@@ -293,6 +305,7 @@ export const api = {
       doctorComments: doctorComments ?? latest.doctorComments,
       status,
     });
+    appointmentsChanged();
   },
 
   chat: (messages: ChatMessage[]) =>
@@ -329,6 +342,9 @@ export const api = {
 
   askGuide: (question: string, history: GuideTurn[]) =>
     unwrap<GuideAnswer>("POST", "/v1/rag/ask", { question, history }),
+  /** Needs no login. Answers only from the documents for everyone. */
+  askGuideAsVisitor: (question: string) =>
+    unwrap<GuideAnswer>("POST", "/v1/rag/visitors/ask", { question }),
   guideDocuments: () => unwrap<GuideDocument[]>("GET", "/v1/rag/documents"),
   addGuideDocument: (file: File, title: string, audience: string) => {
     const form = new FormData();

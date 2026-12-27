@@ -11,7 +11,7 @@ export default function Guide() {
   const isAdmin = useUser().role === "ROLE_ADMIN";
   const [view, setView] = useState<View>("ask");
   return (
-    <>
+    <div className="directory guide">
       <div className="page-head">
         <h1>Hospital guide</h1>
       </div>
@@ -27,6 +27,6 @@ export default function Guide() {
       {view === "ask" && <Ask />}
       {view === "documents" && <Documents />}
       {view === "evals" && <Evals />}
-    </>
+    </div>
   );
 }
